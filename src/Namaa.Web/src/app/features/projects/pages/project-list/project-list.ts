@@ -1,6 +1,16 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { ProjectApi } from '../../../../core/services/project-api';
-import { Project, PROJECT_STATUS_LABELS } from '../../../../core/models/project.model';
+import { Project, ProjectStatus } from '../../../../core/models/project.model';
+import { LanguageService } from '../../../../core/i18n/language.service';
+import { TranslationKey } from '../../../../core/i18n/translations';
+
+const PROJECT_STATUS_TRANSLATION_KEYS: Record<ProjectStatus, TranslationKey> = {
+  0: 'project.status.planned',
+  1: 'project.status.inProgress',
+  2: 'project.status.onHold',
+  3: 'project.status.completed',
+  4: 'project.status.cancelled',
+};
 
 @Component({
   selector: 'app-project-list',
@@ -10,12 +20,12 @@ import { Project, PROJECT_STATUS_LABELS } from '../../../../core/models/project.
 })
 export class ProjectList {
   private readonly api = inject(ProjectApi);
+  protected readonly language = inject(LanguageService);
 
   readonly projects = signal<Project[]>([]);
   readonly searchTerm = signal('');
   readonly loading = signal(true);
-  readonly error = signal<string | null>(null);
-  readonly statusLabels = PROJECT_STATUS_LABELS;
+  readonly error = signal<TranslationKey | null>(null);
 
   readonly filteredProjects = computed(() => {
     const keyword = this.searchTerm().trim().toLocaleLowerCase();
@@ -26,6 +36,26 @@ export class ProjectList {
         p.projectCode.toLocaleLowerCase().includes(keyword),
     );
   });
+
+  private readonly locale = computed(() => (this.language.language() === 'ar' ? 'ar-SA' : 'en-US'));
+
+  private readonly integerFormatter = computed(
+    () => new Intl.NumberFormat(this.locale(), { maximumFractionDigits: 0 }),
+  );
+
+  private readonly percentageFormatter = computed(
+    () => new Intl.NumberFormat(this.locale(), { style: 'percent', maximumFractionDigits: 2 }),
+  );
+
+  private readonly currencyFormatter = computed(
+    () =>
+      new Intl.NumberFormat(this.locale(), {
+        style: 'currency',
+        currency: 'SAR',
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }),
+  );
 
   constructor() {
     this.loadProjects();
@@ -40,7 +70,7 @@ export class ProjectList {
         this.loading.set(false);
       },
       error: () => {
-        this.error.set('تعذر تحميل المشاريع. تحققي من تشغيل الـ API وصلاحية الوصول.');
+        this.error.set('projects.loadError');
         this.loading.set(false);
       },
     });
@@ -49,5 +79,22 @@ export class ProjectList {
   updateSearch(event: Event): void {
     const target = event.target as HTMLInputElement;
     this.searchTerm.set(target.value);
+  }
+
+  protected statusLabel(status: ProjectStatus): string {
+    const key = PROJECT_STATUS_TRANSLATION_KEYS[status];
+    return this.language.translate(key ?? 'project.status.unknown');
+  }
+
+  protected formatInteger(value: number): string {
+    return this.integerFormatter().format(value);
+  }
+
+  protected formatPercentage(value: number): string {
+    return this.percentageFormatter().format(value / 100);
+  }
+
+  protected formatCurrency(value: number): string {
+    return this.currencyFormatter().format(value);
   }
 }
