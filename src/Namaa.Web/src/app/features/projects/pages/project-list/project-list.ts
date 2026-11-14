@@ -19,9 +19,11 @@ export class ProjectList {
 
   readonly filteredProjects = computed(() => {
     const keyword = this.searchTerm().trim().toLocaleLowerCase();
-    return this.projects().filter(p =>
-      p.name.toLocaleLowerCase().includes(keyword) ||
-      p.projectCode.toLocaleLowerCase().includes(keyword),
+
+    return this.projects().filter(
+      (p) =>
+        p.name.toLocaleLowerCase().includes(keyword) ||
+        p.projectCode.toLocaleLowerCase().includes(keyword),
     );
   });
 
@@ -33,8 +35,8 @@ export class ProjectList {
     this.loading.set(true);
     this.error.set(null);
     this.api.getProjects().subscribe({
-      next: projects => {
-        this.projects.set(projects);
+      next: (projectsx) => {
+        this.projects.set(projectsx);
         this.loading.set(false);
       },
       error: () => {
