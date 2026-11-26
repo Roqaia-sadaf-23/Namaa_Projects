@@ -10,12 +10,10 @@ public sealed record Error
             ArgumentException.ThrowIfNullOrWhiteSpace(code);
             ArgumentException.ThrowIfNullOrWhiteSpace(message);
         }
-
         if (!Enum.IsDefined(type))
         {
             throw new ArgumentOutOfRangeException(nameof(type), type, "The error type is not defined.");
         }
-
         Code = code;
         Message = message;
         Type = type;
@@ -28,10 +26,19 @@ public sealed record Error
 
     public static Error None { get; } = new(string.Empty, string.Empty, ErrorType.Failure, true);
 
-    public string Code { get; }
+    public string Code
+    {
+        get;
+    }
 
-    public string Message { get; }
+    public string Message
+    {
+        get;
+    }
 
-    public ErrorType Type { get; }
+    public ErrorType Type
+    {
+        get;
+    }
 }
 #pragma warning restore CA1716

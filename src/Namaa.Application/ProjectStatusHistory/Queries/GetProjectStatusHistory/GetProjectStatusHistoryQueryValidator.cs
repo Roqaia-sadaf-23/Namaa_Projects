@@ -6,4 +6,3 @@ public sealed class GetProjectStatusHistoryQueryValidator : AbstractValidator<Ge
 {
     public GetProjectStatusHistoryQueryValidator() => RuleFor(x => x.ProjectId).GreaterThan(0);
 }
-

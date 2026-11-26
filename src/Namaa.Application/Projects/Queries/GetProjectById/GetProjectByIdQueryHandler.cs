@@ -12,14 +12,14 @@ public sealed class GetProjectByIdQueryHandler(
 {
     public async Task<Result<ProjectDto>> Handle(
         GetProjectByIdQuery request,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         var project = await projectRepository.FindByIdAsync(
             request.Id,
             cancellationToken);
-
         return project is null
-            ? Result.Failure<ProjectDto>(ProjectErrors.NotFound)
-            : Result.Success(ProjectDto.FromEntity(project));
+                            ? Result.Failure<ProjectDto>(ProjectErrors.NotFound)
+                            : Result.Success(ProjectDto.FromEntity(project));
     }
 }

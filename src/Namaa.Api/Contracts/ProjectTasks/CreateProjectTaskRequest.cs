@@ -11,4 +11,5 @@ public sealed record CreateProjectTaskRequest(
     long? AssignedToUserId,
     long? ParentTaskId,
     long? StageId,
-    string? TaskType);
+    string? TaskType
+);

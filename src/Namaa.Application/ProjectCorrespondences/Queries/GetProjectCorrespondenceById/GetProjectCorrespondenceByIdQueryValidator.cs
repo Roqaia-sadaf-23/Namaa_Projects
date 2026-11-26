@@ -4,6 +4,9 @@ namespace Namaa.Application.ProjectCorrespondences.Queries.GetProjectCorresponde
 
 public sealed class GetProjectCorrespondenceByIdQueryValidator : AbstractValidator<GetProjectCorrespondenceByIdQuery>
 {
-    public GetProjectCorrespondenceByIdQueryValidator() { RuleFor(x => x.ProjectId).GreaterThan(0); RuleFor(x => x.Id).GreaterThan(0); }
+    public GetProjectCorrespondenceByIdQueryValidator()
+    {
+        RuleFor(x => x.ProjectId).GreaterThan(0);
+        RuleFor(x => x.Id).GreaterThan(0);
+    }
 }
-

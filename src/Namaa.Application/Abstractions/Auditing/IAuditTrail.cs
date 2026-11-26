@@ -7,5 +7,6 @@ public interface IAuditTrail
     Task<TResponse> ExecuteAsync<TResponse>(
         Func<Task<TResponse>> operation,
         Func<TResponse, AuditRecord?> auditRecordFactory,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken = default
+    );
 }

@@ -11,7 +11,7 @@ public sealed class NamaaDbContextConcurrencyTests
     {
         var options = new DbContextOptionsBuilder<NamaaDbContext>()
             .UseSqlServer("Server=(local);Database=NotUsed;Trusted_Connection=True;TrustServerCertificate=True")
-            .Options;
+.Options;
         await using var context = new NamaaDbContext(options);
         var first = Account.Create("1000", "Cash", "Asset");
         var second = Account.Create("2000", "Payables", "Liability");
@@ -21,10 +21,8 @@ public sealed class NamaaDbContextConcurrencyTests
         first.Update("Cash on Hand", "Asset", true);
         second.Update("Trade Payables", "Liability", true);
         context.UseExpectedRowVersion(new byte[8]);
-
         var exception = await Assert.ThrowsAsync<InvalidOperationException>(
-            () => context.SaveChangesAsync());
-
+                            () => context.SaveChangesAsync());
         Assert.Contains("exactly one modified RowVersion root", exception.Message);
     }
 

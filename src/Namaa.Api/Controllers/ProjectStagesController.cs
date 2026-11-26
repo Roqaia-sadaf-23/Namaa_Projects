@@ -21,7 +21,8 @@ public sealed class ProjectStagesController(ISender sender) : ControllerBase
     public async Task<IActionResult> Create(
         long projectId,
         CreateProjectStageRequest request,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         var command = new CreateProjectStageCommand(
             projectId,
@@ -30,16 +31,20 @@ public sealed class ProjectStagesController(ISender sender) : ControllerBase
             request.Status,
             request.Description,
             request.StartDate,
-            request.EndDate);
-
+            request.EndDate
+        );
         var result = await sender.Send(command, cancellationToken);
-
         return result.IsFailure
-            ? result.ToActionResult(this)
-            : CreatedAtAction(
-                nameof(GetById),
-                new { projectId, id = result.Value.Id },
-                result.Value);
+                            ? result.ToActionResult(this)
+                            : CreatedAtAction(
+                                nameof(GetById),
+                                new
+                                {
+                                    projectId,
+                                    id = result.Value.Id
+                                },
+                                result.Value
+                            );
     }
 
     [HttpGet]
@@ -48,12 +53,12 @@ public sealed class ProjectStagesController(ISender sender) : ControllerBase
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetAll(
         long projectId,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         var result = await sender.Send(
             new GetProjectStagesQuery(projectId),
             cancellationToken);
-
         return result.ToActionResult(this);
     }
 
@@ -64,12 +69,12 @@ public sealed class ProjectStagesController(ISender sender) : ControllerBase
     public async Task<IActionResult> GetById(
         long projectId,
         long id,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         var result = await sender.Send(
             new GetProjectStageByIdQuery(projectId, id),
             cancellationToken);
-
         return result.ToActionResult(this);
     }
 
@@ -81,7 +86,8 @@ public sealed class ProjectStagesController(ISender sender) : ControllerBase
         long projectId,
         long id,
         UpdateProjectStageRequest request,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         var command = new UpdateProjectStageCommand(
             projectId,
@@ -92,10 +98,9 @@ public sealed class ProjectStagesController(ISender sender) : ControllerBase
             request.ProgressPercentage,
             request.Description,
             request.StartDate,
-            request.EndDate);
-
+            request.EndDate
+        );
         var result = await sender.Send(command, cancellationToken);
-
         return result.ToActionResult(this);
     }
 }

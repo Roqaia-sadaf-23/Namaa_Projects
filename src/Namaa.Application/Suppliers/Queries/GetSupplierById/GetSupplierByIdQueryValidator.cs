@@ -6,4 +6,3 @@ public sealed class GetSupplierByIdQueryValidator : AbstractValidator<GetSupplie
 {
     public GetSupplierByIdQueryValidator() => RuleFor(x => x.Id).GreaterThan((long)0);
 }
-

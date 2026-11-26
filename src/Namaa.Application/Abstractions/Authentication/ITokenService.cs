@@ -14,4 +14,5 @@ public sealed record TokenResult(
     string RefreshToken,
     string RefreshTokenHash,
     DateTime AccessTokenExpiresAt,
-    DateTime RefreshTokenExpiresAt);
+    DateTime RefreshTokenExpiresAt
+);

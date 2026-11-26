@@ -14,4 +14,5 @@ public sealed record UpdateProjectCommand(
     DateTime? StartDate,
     DateTime? EndDate,
     long? ProjectManagerId,
-    string RowVersion) : IRequest<Result<ProjectDto>>, IConcurrencyCommand;
+    string RowVersion
+) : IRequest<Result<ProjectDto>>, IConcurrencyCommand;

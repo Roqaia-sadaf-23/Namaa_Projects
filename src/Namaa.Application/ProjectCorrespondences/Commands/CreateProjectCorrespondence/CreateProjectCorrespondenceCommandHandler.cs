@@ -9,9 +9,18 @@ using Namaa.Domain.Entities;
 
 namespace Namaa.Application.ProjectCorrespondences.Commands.CreateProjectCorrespondence;
 
-public sealed class CreateProjectCorrespondenceCommandHandler(IProjectCorrespondenceRepository repository, IProjectRepository projectRepository, IUserRepository userRepository, ICurrentUser currentUser, IApplicationDbContext dbContext) : IRequestHandler<CreateProjectCorrespondenceCommand, Result<ProjectCorrespondenceDto>>
+public sealed class CreateProjectCorrespondenceCommandHandler(
+    IProjectCorrespondenceRepository repository,
+    IProjectRepository projectRepository,
+    IUserRepository userRepository,
+    ICurrentUser currentUser,
+    IApplicationDbContext dbContext
+) : IRequestHandler<CreateProjectCorrespondenceCommand, Result<ProjectCorrespondenceDto>>
 {
-    public async Task<Result<ProjectCorrespondenceDto>> Handle(CreateProjectCorrespondenceCommand request, CancellationToken cancellationToken)
+    public async Task<Result<ProjectCorrespondenceDto>> Handle(
+        CreateProjectCorrespondenceCommand request,
+        CancellationToken cancellationToken
+    )
     {
         if (!currentUser.IsAuthenticated || currentUser.UserId is not long actorUserId)
             return Result.Failure<ProjectCorrespondenceDto>(ApplicationErrors.Unauthenticated);
@@ -19,10 +28,17 @@ public sealed class CreateProjectCorrespondenceCommandHandler(IProjectCorrespond
             return Result.Failure<ProjectCorrespondenceDto>(ProjectCorrespondenceErrors.ProjectNotFound);
         if (!await userRepository.ExistsByIdAsync(actorUserId, cancellationToken))
             return Result.Failure<ProjectCorrespondenceDto>(ProjectCorrespondenceErrors.UserNotFound);
-        var entity = ProjectCorrespondence.Create(request.ProjectId, request.CorrespondenceType, request.Subject, request.CorrespondenceDate, actorUserId, request.ReferenceNumber, request.Notes);
+        var entity = ProjectCorrespondence.Create(
+            request.ProjectId,
+            request.CorrespondenceType,
+            request.Subject,
+            request.CorrespondenceDate,
+            actorUserId,
+            request.ReferenceNumber,
+            request.Notes
+        );
         await repository.AddAsync(entity, cancellationToken);
         await dbContext.SaveChangesAsync(cancellationToken);
         return Result.Success(ProjectCorrespondenceDto.FromEntity(entity));
     }
 }
-

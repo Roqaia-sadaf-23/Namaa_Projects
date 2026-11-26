@@ -14,4 +14,3 @@ public sealed class UpdateProjectCorrespondenceCommandValidator : AbstractValida
         RuleFor(x => x.Notes).MaximumLength(2000);
     }
 }
-

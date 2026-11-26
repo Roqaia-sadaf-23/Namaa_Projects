@@ -10,12 +10,14 @@ namespace Namaa.Application.ProjectStages.Commands.CreateProjectStage;
 public sealed class CreateProjectStageCommandHandler(
     IProjectStageRepository projectStageRepository,
     IProjectRepository projectRepository,
-    IApplicationDbContext dbContext)
+    IApplicationDbContext dbContext
+)
     : IRequestHandler<CreateProjectStageCommand, Result<ProjectStageDto>>
 {
     public async Task<Result<ProjectStageDto>> Handle(
         CreateProjectStageCommand request,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         if (await projectRepository.FindByIdAsync(
                 request.ProjectId,
@@ -23,7 +25,6 @@ public sealed class CreateProjectStageCommandHandler(
         {
             return Result.Failure<ProjectStageDto>(ProjectStageErrors.ProjectNotFound);
         }
-
         var stage = ProjectStage.Create(
             request.ProjectId,
             request.Name,
@@ -31,11 +32,10 @@ public sealed class CreateProjectStageCommandHandler(
             request.Status,
             request.Description,
             request.StartDate,
-            request.EndDate);
-
+            request.EndDate
+        );
         await projectStageRepository.AddAsync(stage, cancellationToken);
         await dbContext.SaveChangesAsync(cancellationToken);
-
         return Result.Success(ProjectStageDto.FromEntity(stage));
     }
 }

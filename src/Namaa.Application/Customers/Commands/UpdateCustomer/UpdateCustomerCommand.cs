@@ -17,4 +17,5 @@ public sealed record UpdateCustomerCommand(
     string? CommercialRegister,
     string? Source,
     string? Notes,
-    string RowVersion) : IRequest<Result<CustomerDto>>, IConcurrencyCommand;
+    string RowVersion
+) : IRequest<Result<CustomerDto>>, IConcurrencyCommand;

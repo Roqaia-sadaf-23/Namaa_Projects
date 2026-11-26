@@ -17,4 +17,3 @@ public sealed class CreateServiceCommandHandler(IServiceRepository repository, I
         return Result.Success(ServiceDto.FromEntity(entity));
     }
 }
-

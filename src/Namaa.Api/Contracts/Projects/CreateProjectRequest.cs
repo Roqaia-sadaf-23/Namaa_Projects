@@ -10,4 +10,5 @@ public sealed record CreateProjectRequest(
     string? Description,
     string? Location,
     DateTime? StartDate,
-    DateTime? EndDate);
+    DateTime? EndDate
+);

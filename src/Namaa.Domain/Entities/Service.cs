@@ -16,21 +16,74 @@ public class Service
         CreatedAt = DateTime.Now;
     }
 
-    public long Id { get; private set; }
-    public string Name { get; private set; } = string.Empty;
-    public string? Category { get; private set; }
-    public string? Description { get; private set; }
-    public decimal DefaultPrice { get; private set; }
-    public bool IsActive { get; private set; }
-    public DateTime CreatedAt { get; private set; }
-    public DateTime? UpdatedAt { get; private set; }
-    public byte[] RowVersion { get; private set; } = Array.Empty<byte>();
+    public long Id
+    {
+        get;
+        private set;
+    }
 
-    public ICollection<InvoiceItem> InvoiceItems { get; private set; } = new List<InvoiceItem>();
-    public ICollection<QuotationItem> QuotationItems { get; private set; } = new List<QuotationItem>();
+    public string Name
+    {
+        get;
+        private set;
+    } = string.Empty;
+
+    public string? Category
+    {
+        get;
+        private set;
+    }
+
+    public string? Description
+    {
+        get;
+        private set;
+    }
+
+    public decimal DefaultPrice
+    {
+        get;
+        private set;
+    }
+
+    public bool IsActive
+    {
+        get;
+        private set;
+    }
+
+    public DateTime CreatedAt
+    {
+        get;
+        private set;
+    }
+
+    public DateTime? UpdatedAt
+    {
+        get;
+        private set;
+    }
+
+    public byte[] RowVersion
+    {
+        get;
+        private set;
+    } = Array.Empty<byte>();
+
+    public ICollection<InvoiceItem> InvoiceItems
+    {
+        get;
+        private set;
+    } = new List<InvoiceItem>();
+
+    public ICollection<QuotationItem> QuotationItems
+    {
+        get;
+        private set;
+    } = new List<QuotationItem>();
 
     public static Service Create(string name, decimal defaultPrice, string? category = null, string? description = null) =>
-        new(name, defaultPrice, category, description);
+                new(name, defaultPrice, category, description);
 
     public void Update(string name, decimal defaultPrice, string? category = null, string? description = null)
     {

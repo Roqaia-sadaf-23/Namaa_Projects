@@ -9,31 +9,40 @@ public sealed class NotificationRepository(NamaaDbContext dbContext) : INotifica
     public Task<Notification?> FindByIdAsync(
         long userId,
         long id,
-        CancellationToken cancellationToken = default) =>
+        CancellationToken cancellationToken = default
+    ) =>
         dbContext.Notifications
             .AsNoTracking()
-            .SingleOrDefaultAsync(notification =>
+            .SingleOrDefaultAsync(
+            notification =>
                 notification.UserId == userId && notification.Id == id,
-                cancellationToken);
+            cancellationToken
+        );
 
     public Task<Notification?> FindForUpdateAsync(
         long userId,
         long id,
-        CancellationToken cancellationToken = default) =>
-        dbContext.Notifications.SingleOrDefaultAsync(notification =>
-            notification.UserId == userId && notification.Id == id,
-            cancellationToken);
+        CancellationToken cancellationToken = default
+    ) =>
+                dbContext.Notifications.SingleOrDefaultAsync(
+                    notification =>
+                    notification.UserId == userId && notification.Id == id,
+                    cancellationToken
+                );
 
     public async Task<IReadOnlyList<Notification>> GetAllAsync(
         long userId,
         bool? isRead,
-        CancellationToken cancellationToken = default) =>
-        await dbContext.Notifications
-            .AsNoTracking()
-            .Where(notification =>
-                notification.UserId == userId &&
-                (!isRead.HasValue || notification.IsRead == isRead.Value))
-            .OrderByDescending(notification => notification.CreatedAt)
-            .ThenByDescending(notification => notification.Id)
-            .ToListAsync(cancellationToken);
+        CancellationToken cancellationToken = default
+    ) =>
+                await dbContext.Notifications
+                    .AsNoTracking()
+                    .Where(
+                    notification =>
+                        notification.UserId == userId &&
+                        (!isRead.HasValue || notification.IsRead == isRead.Value)
+                )
+        .OrderByDescending(notification => notification.CreatedAt)
+        .ThenByDescending(notification => notification.Id)
+        .ToListAsync(cancellationToken);
 }

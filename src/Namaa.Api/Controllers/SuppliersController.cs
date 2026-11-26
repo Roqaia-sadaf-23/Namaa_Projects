@@ -17,19 +17,36 @@ public sealed class SuppliersController(ISender sender) : ControllerBase
     public async Task<IActionResult> Create(CreateSupplierRequest request, CancellationToken cancellationToken)
     {
         var result = await sender.Send(new CreateSupplierCommand(request.SupplierCode, request.Name), cancellationToken);
-        return result.IsFailure ? result.ToActionResult(this) : CreatedAtAction(nameof(GetById), new { id = result.Value.Id }, result.Value);
+        return result.IsFailure ? result.ToActionResult(this) : CreatedAtAction(nameof(GetById), new
+        {
+            id = result.Value.Id
+        }, result.Value);
     }
 
     [HttpGet("{id}")]
     public async Task<IActionResult> GetById(long id, CancellationToken cancellationToken) =>
-        (await sender.Send(new GetSupplierByIdQuery(id), cancellationToken)).ToActionResult(this);
+                (await sender.Send(new GetSupplierByIdQuery(id), cancellationToken)).ToActionResult(this);
 
     [HttpGet]
     public async Task<IActionResult> GetAll(CancellationToken cancellationToken) =>
-        (await sender.Send(new GetSuppliersQuery(), cancellationToken)).ToActionResult(this);
+                (await sender.Send(new GetSuppliersQuery(), cancellationToken)).ToActionResult(this);
 
     [HttpPut("{id}")]
     public async Task<IActionResult> Update(long id, UpdateSupplierRequest request, CancellationToken cancellationToken) =>
-        (await sender.Send(new UpdateSupplierCommand(id, request.Name, request.PhoneNumber, request.Email, request.Address, request.City, request.TaxNumber, request.CommercialRegister, request.Notes, request.RowVersion), cancellationToken)).ToActionResult(this);
+                (await sender.Send(
+                    new UpdateSupplierCommand(
+                    id,
+                    request.Name,
+                    request.PhoneNumber,
+                    request.Email,
+                    request.Address,
+                    request.City,
+                    request.TaxNumber,
+                    request.CommercialRegister,
+                    request.Notes,
+                    request.RowVersion
+                ),
+                    cancellationToken
+                ))
+        .ToActionResult(this);
 }
-

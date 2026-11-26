@@ -14,17 +14,17 @@ public sealed class GetNotificationsQueryHandler(
 {
     public async Task<Result<IReadOnlyList<NotificationDto>>> Handle(
         GetNotificationsQuery request,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         if (!currentUser.IsAuthenticated || currentUser.UserId is not long userId)
             return Result.Failure<IReadOnlyList<NotificationDto>>(ApplicationErrors.Unauthenticated);
-
         var notifications = await repository.GetAllAsync(
             userId,
             request.IsRead,
-            cancellationToken);
-
+            cancellationToken
+        );
         return Result.Success<IReadOnlyList<NotificationDto>>(
-            notifications.Select(NotificationDto.FromEntity).ToList());
+                            notifications.Select(NotificationDto.FromEntity).ToList());
     }
 }

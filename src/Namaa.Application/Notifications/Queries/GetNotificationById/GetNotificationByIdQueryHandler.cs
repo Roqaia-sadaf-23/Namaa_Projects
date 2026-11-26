@@ -10,20 +10,20 @@ namespace Namaa.Application.Notifications.Queries.GetNotificationById;
 
 public sealed class GetNotificationByIdQueryHandler(
     INotificationRepository repository,
-    ICurrentUser currentUser)
+    ICurrentUser currentUser
+)
     : IRequestHandler<GetNotificationByIdQuery, Result<NotificationDto>>
 {
     public async Task<Result<NotificationDto>> Handle(
         GetNotificationByIdQuery request,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         if (!currentUser.IsAuthenticated || currentUser.UserId is not long userId)
             return Result.Failure<NotificationDto>(ApplicationErrors.Unauthenticated);
-
         var notification = await repository.FindByIdAsync(userId, request.Id, cancellationToken);
-
         return notification is null
-            ? Result.Failure<NotificationDto>(NotificationErrors.NotFound)
-            : Result.Success(NotificationDto.FromEntity(notification));
+                            ? Result.Failure<NotificationDto>(NotificationErrors.NotFound)
+                            : Result.Success(NotificationDto.FromEntity(notification));
     }
 }

@@ -11,4 +11,5 @@ public sealed record CreateProjectFileCommand(
     long FileSizeBytes,
     string? ContentType,
     string? Description,
-    DateTime? UploadedAt) : IRequest<Result<ProjectFileDto>>;
+    DateTime? UploadedAt
+) : IRequest<Result<ProjectFileDto>>;

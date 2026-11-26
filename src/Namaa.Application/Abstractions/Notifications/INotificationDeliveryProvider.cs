@@ -2,11 +2,15 @@ namespace Namaa.Application.Abstractions.Notifications;
 
 public interface INotificationDeliveryProvider
 {
-    string Channel { get; }
+    string Channel
+    {
+        get;
+    }
 
     Task DeliverAsync(
         ExternalNotificationDelivery notification,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken = default
+    );
 }
 
 public sealed record ExternalNotificationDelivery(
@@ -14,4 +18,5 @@ public sealed record ExternalNotificationDelivery(
     long RecipientUserId,
     string Type,
     string Title,
-    string Message);
+    string Message
+);

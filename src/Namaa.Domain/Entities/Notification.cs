@@ -17,31 +17,79 @@ public class Notification
         CreatedAt = DateTime.UtcNow;
     }
 
-    public long Id { get; private set; }
-    public long UserId { get; private set; }
-    public string Title { get; private set; } = string.Empty;
-    public string Message { get; private set; } = string.Empty;
-    public string? EntityType { get; private set; }
-    public long? EntityId { get; private set; }
-    public bool IsRead { get; private set; }
-    public DateTime CreatedAt { get; private set; }
-    public DateTime? ReadAt { get; private set; }
+    public long Id
+    {
+        get;
+        private set;
+    }
 
-    public User User { get; private set; } = null!;
+    public long UserId
+    {
+        get;
+        private set;
+    }
+
+    public string Title
+    {
+        get;
+        private set;
+    } = string.Empty;
+
+    public string Message
+    {
+        get;
+        private set;
+    } = string.Empty;
+
+    public string? EntityType
+    {
+        get;
+        private set;
+    }
+
+    public long? EntityId
+    {
+        get;
+        private set;
+    }
+
+    public bool IsRead
+    {
+        get;
+        private set;
+    }
+
+    public DateTime CreatedAt
+    {
+        get;
+        private set;
+    }
+
+    public DateTime? ReadAt
+    {
+        get;
+        private set;
+    }
+
+    public User User
+    {
+        get;
+        private set;
+    } = null!;
 
     public static Notification Create(
         long userId,
         string title,
         string message,
         string? entityType = null,
-        long? entityId = null) =>
-        new(userId, title, message, entityType, entityId);
+        long? entityId = null
+    ) =>
+                new(userId, title, message, entityType, entityId);
 
     public void MarkAsRead(DateTime? readAt = null)
     {
         if (IsRead)
             return;
-
         IsRead = true;
         ReadAt = readAt ?? DateTime.UtcNow;
     }
@@ -50,7 +98,6 @@ public class Notification
     {
         if (!IsRead)
             return;
-
         IsRead = false;
         ReadAt = null;
     }
@@ -59,7 +106,6 @@ public class Notification
     {
         if ((entityType is null) != !entityId.HasValue)
             throw new ArgumentException("Entity type and entity ID must either both be provided or both be omitted.");
-
         DomainGuard.OptionalPositive(entityId, nameof(entityId));
     }
 }

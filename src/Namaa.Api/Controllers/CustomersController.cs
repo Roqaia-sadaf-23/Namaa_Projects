@@ -20,21 +20,26 @@ public sealed class CustomersController(ISender sender) : ControllerBase
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Create(
         CreateCustomerRequest request,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         var result = await sender.Send(
             new CreateCustomerCommand(
                 request.CustomerCode,
                 request.Name,
                 request.CustomerType),
-            cancellationToken);
-
+            cancellationToken
+        );
         return result.IsFailure
-            ? result.ToActionResult(this)
-            : CreatedAtAction(
-                nameof(GetById),
-                new { id = result.Value.Id },
-                result.Value);
+                            ? result.ToActionResult(this)
+                            : CreatedAtAction(
+                                nameof(GetById),
+                                new
+                                {
+                                    id = result.Value.Id
+                                },
+                                result.Value
+                            );
     }
 
     [HttpGet("{id:long}")]
@@ -43,24 +48,23 @@ public sealed class CustomersController(ISender sender) : ControllerBase
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetById(
         long id,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         var result = await sender.Send(
             new GetCustomerByIdQuery(id),
             cancellationToken);
-
         return result.ToActionResult(this);
     }
 
     [HttpGet]
     [ProducesResponseType<IReadOnlyList<CustomerDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetAll(
-        CancellationToken cancellationToken)
+                CancellationToken cancellationToken)
     {
         var result = await sender.Send(
             new GetCustomersQuery(),
             cancellationToken);
-
         return result.ToActionResult(this);
     }
 
@@ -71,7 +75,8 @@ public sealed class CustomersController(ISender sender) : ControllerBase
     public async Task<IActionResult> Update(
         long id,
         UpdateCustomerRequest request,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         var result = await sender.Send(
             new UpdateCustomerCommand(
@@ -86,9 +91,10 @@ public sealed class CustomersController(ISender sender) : ControllerBase
                 request.CommercialRegister,
                 request.Source,
                 request.Notes,
-                request.RowVersion),
-            cancellationToken);
-
+                request.RowVersion
+            ),
+            cancellationToken
+        );
         return result.ToActionResult(this);
     }
 }

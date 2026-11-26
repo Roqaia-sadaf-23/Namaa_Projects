@@ -10,10 +10,11 @@ public static class ResultActionResultExtensions
 
     public static IActionResult ToActionResult<TValue>(
         this Result<TValue> result,
-        ControllerBase controller) =>
-        result.IsSuccess
-            ? controller.Ok(result.Value)
-            : ToFailureActionResult(result.Error, controller);
+        ControllerBase controller
+    ) =>
+                result.IsSuccess
+                    ? controller.Ok(result.Value)
+                    : ToFailureActionResult(result.Error, controller);
 
     private static ObjectResult ToFailureActionResult(Error error, ControllerBase controller)
     {
@@ -26,7 +27,6 @@ public static class ResultActionResultExtensions
             ErrorType.Conflict => StatusCodes.Status409Conflict,
             _ => StatusCodes.Status500InternalServerError
         };
-
         var problemDetails = new ProblemDetails
         {
             Status = statusCode,
@@ -35,7 +35,6 @@ public static class ResultActionResultExtensions
             Instance = controller.HttpContext.Request.Path
         };
         problemDetails.Extensions["code"] = error.Code;
-
         return new ObjectResult(problemDetails)
         {
             StatusCode = statusCode

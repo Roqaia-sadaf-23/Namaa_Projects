@@ -5,6 +5,7 @@ namespace Namaa.Domain.Entities;
 public class Quotation
 {
     private readonly List<QuotationItem> _items = new();
+
     private readonly List<QuotationPaymentTerm> _paymentTerms = new();
 
     private Quotation()
@@ -19,7 +20,8 @@ public class Quotation
         DateTime? validUntil,
         long createdByUserId,
         string? notes,
-        string? terms)
+        string? terms
+    )
     {
         CustomerId = DomainGuard.Positive(customerId, nameof(customerId));
         CreatedByUserId = DomainGuard.Positive(createdByUserId, nameof(createdByUserId));
@@ -34,34 +36,159 @@ public class Quotation
         CreatedAt = DateTime.UtcNow;
     }
 
-    public long Id { get; private set; }
-    public long CustomerId { get; private set; }
-    public string QuotationNumber { get; private set; } = string.Empty;
-    public string Title { get; private set; } = string.Empty;
-    public QuotationStatus Status { get; private set; }
-    public DateTime IssueDate { get; private set; }
-    public DateTime? ValidUntil { get; private set; }
-    public decimal SubTotal { get; private set; }
-    public decimal DiscountAmount { get; private set; }
-    public decimal TaxAmount { get; private set; }
-    public decimal TotalAmount { get; private set; }
-    public string? Notes { get; private set; }
-    public string? Terms { get; private set; }
-    public DateTime? SentAt { get; private set; }
-    public DateTime? ApprovedAt { get; private set; }
-    public DateTime? RejectedAt { get; private set; }
-    public long? ApprovedByUserId { get; private set; }
-    public long CreatedByUserId { get; private set; }
-    public DateTime CreatedAt { get; private set; }
-    public DateTime? UpdatedAt { get; private set; }
-    public byte[] RowVersion { get; private set; } = Array.Empty<byte>();
+    public long Id
+    {
+        get;
+        private set;
+    }
 
-    public Customer Customer { get; private set; } = null!;
+    public long CustomerId
+    {
+        get;
+        private set;
+    }
+
+    public string QuotationNumber
+    {
+        get;
+        private set;
+    } = string.Empty;
+
+    public string Title
+    {
+        get;
+        private set;
+    } = string.Empty;
+
+    public QuotationStatus Status
+    {
+        get;
+        private set;
+    }
+
+    public DateTime IssueDate
+    {
+        get;
+        private set;
+    }
+
+    public DateTime? ValidUntil
+    {
+        get;
+        private set;
+    }
+
+    public decimal SubTotal
+    {
+        get;
+        private set;
+    }
+
+    public decimal DiscountAmount
+    {
+        get;
+        private set;
+    }
+
+    public decimal TaxAmount
+    {
+        get;
+        private set;
+    }
+
+    public decimal TotalAmount
+    {
+        get;
+        private set;
+    }
+
+    public string? Notes
+    {
+        get;
+        private set;
+    }
+
+    public string? Terms
+    {
+        get;
+        private set;
+    }
+
+    public DateTime? SentAt
+    {
+        get;
+        private set;
+    }
+
+    public DateTime? ApprovedAt
+    {
+        get;
+        private set;
+    }
+
+    public DateTime? RejectedAt
+    {
+        get;
+        private set;
+    }
+
+    public long? ApprovedByUserId
+    {
+        get;
+        private set;
+    }
+
+    public long CreatedByUserId
+    {
+        get;
+        private set;
+    }
+
+    public DateTime CreatedAt
+    {
+        get;
+        private set;
+    }
+
+    public DateTime? UpdatedAt
+    {
+        get;
+        private set;
+    }
+
+    public byte[] RowVersion
+    {
+        get;
+        private set;
+    } = Array.Empty<byte>();
+
+    public Customer Customer
+    {
+        get;
+        private set;
+    } = null!;
+
     public IReadOnlyCollection<QuotationItem> Items => _items;
+
     public IReadOnlyCollection<QuotationPaymentTerm> PaymentTerms => _paymentTerms;
-    public User? ApprovedByUser { get; private set; }
-    public User CreatedByUser { get; private set; } = null!;
-    public Project? Project { get; private set; }
+
+    public User? ApprovedByUser
+    {
+        get;
+        private set;
+    }
+
+    public User CreatedByUser
+    {
+        get;
+        private set;
+    } = null!;
+
+    public Project? Project
+    {
+        get;
+        private set;
+    }
 
     public static Quotation Create(
         long customerId,
@@ -71,8 +198,9 @@ public class Quotation
         long createdByUserId,
         DateTime? validUntil = null,
         string? notes = null,
-        string? terms = null) =>
-        new(customerId, quotationNumber, title, issueDate, validUntil, createdByUserId, notes, terms);
+        string? terms = null
+    ) =>
+                new(customerId, quotationNumber, title, issueDate, validUntil, createdByUserId, notes, terms);
 
     public QuotationItem AddItem(
         string description,
@@ -80,12 +208,13 @@ public class Quotation
         decimal unitPrice,
         decimal discountAmount = 0,
         decimal taxAmount = 0,
-        long? serviceId = null)
+        long? serviceId = null
+    )
     {
         DomainGuard.OptionalPositive(serviceId, nameof(serviceId));
         var lineNumber = NextItemLineNumber();
         var item = QuotationItem.Create(
-            this, lineNumber, description, quantity, unitPrice, discountAmount, taxAmount, serviceId);
+                            this, lineNumber, description, quantity, unitPrice, discountAmount, taxAmount, serviceId);
         _items.Add(item);
         RecalculateTotals();
         return item;
@@ -96,7 +225,6 @@ public class Quotation
         ArgumentNullException.ThrowIfNull(item);
         if (!_items.Remove(item))
             throw new InvalidOperationException("The item does not belong to this quotation.");
-
         RecalculateTotals();
     }
 
@@ -105,13 +233,14 @@ public class Quotation
         decimal? amount,
         string? description = null,
         int? dueAfterDays = null,
-        DateTime? dueDate = null)
+        DateTime? dueDate = null
+    )
     {
         var installmentNumber = PaymentTerms.Count == 0
             ? (short)1
             : checked((short)(PaymentTerms.Max(term => term.InstallmentNumber) + 1));
         var paymentTerm = QuotationPaymentTerm.Create(
-            this, installmentNumber, percentage, amount, description, dueAfterDays, dueDate);
+                            this, installmentNumber, percentage, amount, description, dueAfterDays, dueDate);
         _paymentTerms.Add(paymentTerm);
         UpdatedAt = DateTime.UtcNow;
         return paymentTerm;
@@ -122,7 +251,8 @@ public class Quotation
         DateTime issueDate,
         DateTime? validUntil,
         string? notes = null,
-        string? terms = null)
+        string? terms = null
+    )
     {
         var validatedTitle = DomainGuard.Required(title, nameof(title));
         DomainGuard.EndNotBeforeStart(issueDate, validUntil, nameof(validUntil));
@@ -178,7 +308,7 @@ public class Quotation
     }
 
     private short NextItemLineNumber() =>
-        Items.Count == 0
-            ? (short)1
-            : checked((short)(Items.Max(item => item.LineNumber) + 1));
+                Items.Count == 0
+                    ? (short)1
+                    : checked((short)(Items.Max(item => item.LineNumber) + 1));
 }

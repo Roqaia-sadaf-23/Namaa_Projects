@@ -15,7 +15,8 @@ public class AuditLog
         long? entityId,
         string? oldValues,
         string? newValues,
-        string? ipAddress)
+        string? ipAddress
+    )
     {
         Action = DomainGuard.Required(action, nameof(action));
         EntityType = DomainGuard.Required(entityType, nameof(entityType));
@@ -31,17 +32,65 @@ public class AuditLog
         CreatedAt = DateTime.UtcNow;
     }
 
-    public long Id { get; private set; }
-    public long? UserId { get; private set; }
-    public string Action { get; private set; } = string.Empty;
-    public string EntityType { get; private set; } = string.Empty;
-    public long? EntityId { get; private set; }
-    public string? OldValues { get; private set; }
-    public string? NewValues { get; private set; }
-    public string? IpAddress { get; private set; }
-    public DateTime CreatedAt { get; private set; }
+    public long Id
+    {
+        get;
+        private set;
+    }
 
-    public User? User { get; private set; }
+    public long? UserId
+    {
+        get;
+        private set;
+    }
+
+    public string Action
+    {
+        get;
+        private set;
+    } = string.Empty;
+
+    public string EntityType
+    {
+        get;
+        private set;
+    } = string.Empty;
+
+    public long? EntityId
+    {
+        get;
+        private set;
+    }
+
+    public string? OldValues
+    {
+        get;
+        private set;
+    }
+
+    public string? NewValues
+    {
+        get;
+        private set;
+    }
+
+    public string? IpAddress
+    {
+        get;
+        private set;
+    }
+
+    public DateTime CreatedAt
+    {
+        get;
+        private set;
+    }
+
+    public User? User
+    {
+        get;
+        private set;
+    }
 
     public static AuditLog Create(
         string action,
@@ -50,14 +99,14 @@ public class AuditLog
         long? entityId = null,
         string? oldValues = null,
         string? newValues = null,
-        string? ipAddress = null) =>
-        new(action, entityType, userId, entityId, oldValues, newValues, ipAddress);
+        string? ipAddress = null
+    ) =>
+                new(action, entityType, userId, entityId, oldValues, newValues, ipAddress);
 
     private static void EnsureValidJson(string? value, string parameterName)
     {
         if (value is null)
             return;
-
         try
         {
             using var _ = JsonDocument.Parse(value);

@@ -10,4 +10,5 @@ public sealed record UploadProjectFileCommand(
     string FileName,
     string? ContentType,
     long FileSizeBytes,
-    string? Description) : IRequest<Result<ProjectFileDto>>;
+    string? Description
+) : IRequest<Result<ProjectFileDto>>;

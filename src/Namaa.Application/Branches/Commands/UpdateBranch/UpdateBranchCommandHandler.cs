@@ -11,10 +11,10 @@ public sealed class UpdateBranchCommandHandler(IBranchRepository repository, IAp
     public async Task<Result<BranchDto>> Handle(UpdateBranchCommand request, CancellationToken cancellationToken)
     {
         var entity = await repository.FindForUpdateAsync(request.Id, cancellationToken);
-        if (entity is null) return Result.Failure<BranchDto>(BranchErrors.NotFound);
+        if (entity is null)
+            return Result.Failure<BranchDto>(BranchErrors.NotFound);
         entity.Update(request.Name, request.Address, request.City);
         await dbContext.SaveChangesAsync(cancellationToken);
         return Result.Success(BranchDto.FromEntity(entity));
     }
 }
-

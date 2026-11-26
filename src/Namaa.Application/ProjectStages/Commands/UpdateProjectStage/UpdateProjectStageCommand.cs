@@ -13,4 +13,5 @@ public sealed record UpdateProjectStageCommand(
     decimal ProgressPercentage,
     string? Description,
     DateTime? StartDate,
-    DateTime? EndDate) : IRequest<Result<ProjectStageDto>>;
+    DateTime? EndDate
+) : IRequest<Result<ProjectStageDto>>;

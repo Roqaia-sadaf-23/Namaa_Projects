@@ -7,9 +7,8 @@ public sealed class GetProjectTasksQueryValidator : AbstractValidator<GetProject
     public GetProjectTasksQueryValidator()
     {
         RuleFor(query => query.ProjectId).GreaterThan(0);
-
         RuleFor(query => query.StageId)
-            .GreaterThan(0)
-            .When(query => query.StageId.HasValue);
+                            .GreaterThan(0)
+                            .When(query => query.StageId.HasValue);
     }
 }

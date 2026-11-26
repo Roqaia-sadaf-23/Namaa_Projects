@@ -15,4 +15,5 @@ public sealed record CreateProjectTaskCommand(
     long? AssignedToUserId,
     long? ParentTaskId,
     long? StageId,
-    string? TaskType) : IRequest<Result<ProjectTaskDto>>;
+    string? TaskType
+) : IRequest<Result<ProjectTaskDto>>;

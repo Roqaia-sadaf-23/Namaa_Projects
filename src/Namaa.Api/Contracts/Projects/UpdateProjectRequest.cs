@@ -8,4 +8,5 @@ public sealed record UpdateProjectRequest(
     DateTime? StartDate,
     DateTime? EndDate,
     long? ProjectManagerId,
-    string RowVersion);
+    string RowVersion
+);

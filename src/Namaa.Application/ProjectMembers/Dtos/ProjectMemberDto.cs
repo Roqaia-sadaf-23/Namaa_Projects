@@ -8,7 +8,8 @@ public sealed record ProjectMemberDto(
     long UserId,
     string? ProjectRole,
     DateTime JoinedAt,
-    DateTime? LeftAt)
+    DateTime? LeftAt
+)
 {
     internal static ProjectMemberDto FromEntity(ProjectMember member) =>
         new(
@@ -17,5 +18,6 @@ public sealed record ProjectMemberDto(
             member.UserId,
             member.ProjectRole,
             member.JoinedAt,
-            member.LeftAt);
+            member.LeftAt
+        );
 }

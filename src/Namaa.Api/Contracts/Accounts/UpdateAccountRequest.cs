@@ -6,4 +6,5 @@ public sealed record UpdateAccountRequest(
     bool IsPostingAllowed,
     string? Description,
     long? ParentAccountId,
-    string RowVersion);
+    string RowVersion
+);

@@ -22,7 +22,8 @@ public sealed record ProjectTaskDto(
     DateTime? UpdatedAt,
     long? StageId,
     string? TaskType,
-    string RowVersion)
+    string RowVersion
+)
 {
     internal static ProjectTaskDto FromEntity(ProjectTask task) =>
         new(
@@ -43,5 +44,6 @@ public sealed record ProjectTaskDto(
             task.UpdatedAt,
             task.StageId,
             task.TaskType,
-            ConcurrencyToken.Encode(task.RowVersion));
+            ConcurrencyToken.Encode(task.RowVersion)
+        );
 }

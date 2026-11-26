@@ -14,4 +14,3 @@ public sealed class GetServiceByIdQueryHandler(IServiceRepository repository) : 
         return entity is null ? Result.Failure<ServiceDto>(ServiceErrors.NotFound) : Result.Success(ServiceDto.FromEntity(entity));
     }
 }
-

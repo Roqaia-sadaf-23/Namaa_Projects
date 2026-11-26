@@ -8,10 +8,12 @@ namespace Namaa.Application.ProjectCorrespondences.Queries.GetProjectCorresponde
 
 public sealed class GetProjectCorrespondenceByIdQueryHandler(IProjectCorrespondenceRepository repository) : IRequestHandler<GetProjectCorrespondenceByIdQuery, Result<ProjectCorrespondenceDto>>
 {
-    public async Task<Result<ProjectCorrespondenceDto>> Handle(GetProjectCorrespondenceByIdQuery request, CancellationToken cancellationToken)
+    public async Task<Result<ProjectCorrespondenceDto>> Handle(
+        GetProjectCorrespondenceByIdQuery request,
+        CancellationToken cancellationToken
+    )
     {
         var entity = await repository.FindByIdAsync(request.ProjectId, request.Id, cancellationToken);
         return entity is null ? Result.Failure<ProjectCorrespondenceDto>(ProjectCorrespondenceErrors.NotFound) : Result.Success(ProjectCorrespondenceDto.FromEntity(entity));
     }
 }
-

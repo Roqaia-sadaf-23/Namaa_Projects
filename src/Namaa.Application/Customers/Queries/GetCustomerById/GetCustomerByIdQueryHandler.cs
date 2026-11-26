@@ -12,14 +12,14 @@ public sealed class GetCustomerByIdQueryHandler(
 {
     public async Task<Result<CustomerDto>> Handle(
         GetCustomerByIdQuery request,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         var customer = await customerRepository.FindByIdAsync(
             request.Id,
             cancellationToken);
-
         return customer is null
-            ? Result.Failure<CustomerDto>(CustomerErrors.NotFound)
-            : Result.Success(CustomerDto.FromEntity(customer));
+                            ? Result.Failure<CustomerDto>(CustomerErrors.NotFound)
+                            : Result.Success(CustomerDto.FromEntity(customer));
     }
 }

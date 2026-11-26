@@ -10,16 +10,19 @@ public sealed class PersistNotificationHandler(INotificationWriter writer) :
 {
     public Task Handle(
         ProjectTaskAssignedNotificationEvent notification,
-        CancellationToken cancellationToken) =>
+        CancellationToken cancellationToken
+    ) =>
         writer.CreateAsync(NotificationCatalog.For(notification), cancellationToken);
 
     public Task Handle(
         ProjectMemberAddedNotificationEvent notification,
-        CancellationToken cancellationToken) =>
-        writer.CreateAsync(NotificationCatalog.For(notification), cancellationToken);
+        CancellationToken cancellationToken
+    ) =>
+                writer.CreateAsync(NotificationCatalog.For(notification), cancellationToken);
 
     public Task Handle(
         InvoiceIssuedNotificationEvent notification,
-        CancellationToken cancellationToken) =>
-        writer.CreateAsync(NotificationCatalog.For(notification), cancellationToken);
+        CancellationToken cancellationToken
+    ) =>
+                writer.CreateAsync(NotificationCatalog.For(notification), cancellationToken);
 }

@@ -17,4 +17,5 @@ public sealed record UpdateProjectTaskCommand(
     long? AssignedToUserId,
     long? StageId,
     string? TaskType,
-    string RowVersion) : IRequest<Result<ProjectTaskDto>>, IConcurrencyCommand;
+    string RowVersion
+) : IRequest<Result<ProjectTaskDto>>, IConcurrencyCommand;

@@ -21,7 +21,6 @@ public sealed class ConcurrencyTokenTests
     public void TryDecodeRejectsAnythingThatIsNotAnEightByteToken(string? value)
     {
         var success = ConcurrencyToken.TryDecode(value, out var decoded);
-
         Assert.False(success);
         Assert.Empty(decoded);
     }
@@ -30,11 +29,9 @@ public sealed class ConcurrencyTokenTests
     public void TryDecodeAcceptsExactlyEightBytes()
     {
         byte[] expected = [0, 1, 2, 3, 4, 5, 6, 255];
-
         var success = ConcurrencyToken.TryDecode(
-            Convert.ToBase64String(expected),
-            out var decoded);
-
+                            Convert.ToBase64String(expected),
+                            out var decoded);
         Assert.True(success);
         Assert.Equal(expected, decoded);
     }

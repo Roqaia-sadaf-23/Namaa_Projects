@@ -12,15 +12,15 @@ public sealed class GetProjectStageByIdQueryHandler(
 {
     public async Task<Result<ProjectStageDto>> Handle(
         GetProjectStageByIdQuery request,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         var stage = await projectStageRepository.FindByIdAsync(
             request.ProjectId,
             request.Id,
             cancellationToken);
-
         return stage is null
-            ? Result.Failure<ProjectStageDto>(ProjectStageErrors.NotFound)
-            : Result.Success(ProjectStageDto.FromEntity(stage));
+                            ? Result.Failure<ProjectStageDto>(ProjectStageErrors.NotFound)
+                            : Result.Success(ProjectStageDto.FromEntity(stage));
     }
 }

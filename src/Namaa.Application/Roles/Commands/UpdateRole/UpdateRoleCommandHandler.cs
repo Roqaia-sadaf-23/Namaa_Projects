@@ -11,11 +11,12 @@ public sealed class UpdateRoleCommandHandler(IRoleRepository repository, IApplic
     public async Task<Result<RoleDto>> Handle(UpdateRoleCommand request, CancellationToken cancellationToken)
     {
         var entity = await repository.FindForUpdateAsync(request.Id, cancellationToken);
-        if (entity is null) return Result.Failure<RoleDto>(RoleErrors.NotFound);
-        if (await repository.ExistsByNameAsync(request.Name, request.Id, cancellationToken)) return Result.Failure<RoleDto>(RoleErrors.Duplicate);
+        if (entity is null)
+            return Result.Failure<RoleDto>(RoleErrors.NotFound);
+        if (await repository.ExistsByNameAsync(request.Name, request.Id, cancellationToken))
+            return Result.Failure<RoleDto>(RoleErrors.Duplicate);
         entity.Update(request.Name, request.Description);
         await dbContext.SaveChangesAsync(cancellationToken);
         return Result.Success(RoleDto.FromEntity(entity));
     }
 }
-

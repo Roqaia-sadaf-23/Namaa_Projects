@@ -19,10 +19,13 @@ public sealed class ProjectsController(ISender sender) : ControllerBase
     public async Task<IActionResult> ChangeStatus(
         long id,
         Namaa.Api.Contracts.Projects.ChangeProjectStatusRequest request,
-        CancellationToken cancellationToken) =>
+        CancellationToken cancellationToken
+    ) =>
         (await sender.Send(
             new ChangeProjectStatusCommand(id, request.Status, request.Reason, request.RowVersion),
-            cancellationToken)).ToActionResult(this);
+            cancellationToken
+        ))
+.ToActionResult(this);
 
     [HttpPost]
     [ProducesResponseType<ProjectDto>(StatusCodes.Status201Created)]
@@ -31,7 +34,8 @@ public sealed class ProjectsController(ISender sender) : ControllerBase
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Create(
         CreateProjectRequest request,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         var command = new CreateProjectCommand(
             request.CustomerId,
@@ -43,16 +47,19 @@ public sealed class ProjectsController(ISender sender) : ControllerBase
             request.Description,
             request.Location,
             request.StartDate,
-            request.EndDate);
-
+            request.EndDate
+        );
         var result = await sender.Send(command, cancellationToken);
-
         return result.IsFailure
-            ? result.ToActionResult(this)
-            : CreatedAtAction(
-                nameof(GetById),
-                new { id = result.Value.Id },
-                result.Value);
+                            ? result.ToActionResult(this)
+                            : CreatedAtAction(
+                                nameof(GetById),
+                                new
+                                {
+                                    id = result.Value.Id
+                                },
+                                result.Value
+                            );
     }
 
     [HttpGet("{id:long}")]
@@ -61,24 +68,23 @@ public sealed class ProjectsController(ISender sender) : ControllerBase
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetById(
         long id,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         var result = await sender.Send(
             new GetProjectByIdQuery(id),
             cancellationToken);
-
         return result.ToActionResult(this);
     }
 
     [HttpGet]
     [ProducesResponseType<IReadOnlyList<ProjectDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetAll(
-        CancellationToken cancellationToken)
+                CancellationToken cancellationToken)
     {
         var result = await sender.Send(
             new GetProjectsQuery(),
             cancellationToken);
-
         return result.ToActionResult(this);
     }
 
@@ -89,7 +95,8 @@ public sealed class ProjectsController(ISender sender) : ControllerBase
     public async Task<IActionResult> Update(
         long id,
         UpdateProjectRequest request,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         var result = await sender.Send(
             new UpdateProjectCommand(
@@ -101,9 +108,10 @@ public sealed class ProjectsController(ISender sender) : ControllerBase
                 request.StartDate,
                 request.EndDate,
                 request.ProjectManagerId,
-                request.RowVersion),
-            cancellationToken);
-
+                request.RowVersion
+            ),
+            cancellationToken
+        );
         return result.ToActionResult(this);
     }
 }

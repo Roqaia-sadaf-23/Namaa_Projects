@@ -11,4 +11,5 @@ public sealed record UpdateCustomerRequest(
     string? CommercialRegister,
     string? Source,
     string? Notes,
-    string RowVersion);
+    string RowVersion
+);

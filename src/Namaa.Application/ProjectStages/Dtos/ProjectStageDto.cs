@@ -12,7 +12,8 @@ public sealed record ProjectStageDto(
     DateTime? EndDate,
     string Status,
     decimal ProgressPercentage,
-    DateTime CreatedAt)
+    DateTime CreatedAt
+)
 {
     internal static ProjectStageDto FromEntity(ProjectStage stage) =>
         new(
@@ -25,5 +26,6 @@ public sealed record ProjectStageDto(
             stage.EndDate,
             stage.Status,
             stage.ProgressPercentage,
-            stage.CreatedAt);
+            stage.CreatedAt
+        );
 }

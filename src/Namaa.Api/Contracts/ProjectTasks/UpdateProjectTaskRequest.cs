@@ -11,4 +11,5 @@ public sealed record UpdateProjectTaskRequest(
     long? AssignedToUserId,
     long? StageId,
     string? TaskType,
-    string RowVersion);
+    string RowVersion
+);

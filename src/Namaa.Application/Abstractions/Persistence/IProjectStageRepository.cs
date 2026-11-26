@@ -11,18 +11,21 @@ public interface IProjectStageRepository
     Task<ProjectStage?> FindByIdAsync(
         long projectId,
         long id,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken = default
+    );
 
     Task<ProjectStage?> FindForUpdateAsync(
         long projectId,
         long id,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken = default
+    );
 
     Task<IReadOnlyList<ProjectStage>> GetByProjectIdAsync(
         long projectId,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken = default
+    );
 
     Task AddAsync(
-        ProjectStage stage,
-        CancellationToken cancellationToken = default);
+                ProjectStage stage,
+                CancellationToken cancellationToken = default);
 }

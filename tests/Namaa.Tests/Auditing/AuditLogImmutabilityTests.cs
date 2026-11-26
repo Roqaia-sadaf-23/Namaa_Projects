@@ -12,9 +12,8 @@ public sealed class AuditLogImmutabilityTests
             .GetProperties(BindingFlags.Public | BindingFlags.Instance)
             .Where(property => property.SetMethod?.IsPublic == true);
         var publicMutationMethods = typeof(AuditLog)
-            .GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
-            .Where(method => !method.IsSpecialName);
-
+                            .GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
+                .Where(method => !method.IsSpecialName);
         Assert.Empty(publicSetters);
         Assert.Empty(publicMutationMethods);
     }

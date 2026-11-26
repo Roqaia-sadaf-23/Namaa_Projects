@@ -6,9 +6,15 @@ using Namaa.Domain.Common.Results;
 
 namespace Namaa.Application.ProjectCorrespondences.Commands.UpdateProjectCorrespondence;
 
-public sealed class UpdateProjectCorrespondenceCommandHandler(IProjectCorrespondenceRepository repository, IApplicationDbContext dbContext) : IRequestHandler<UpdateProjectCorrespondenceCommand, Result<ProjectCorrespondenceDto>>
+public sealed class UpdateProjectCorrespondenceCommandHandler(
+    IProjectCorrespondenceRepository repository,
+    IApplicationDbContext dbContext
+) : IRequestHandler<UpdateProjectCorrespondenceCommand, Result<ProjectCorrespondenceDto>>
 {
-    public async Task<Result<ProjectCorrespondenceDto>> Handle(UpdateProjectCorrespondenceCommand request, CancellationToken cancellationToken)
+    public async Task<Result<ProjectCorrespondenceDto>> Handle(
+        UpdateProjectCorrespondenceCommand request,
+        CancellationToken cancellationToken
+    )
     {
         var entity = await repository.FindForUpdateAsync(request.ProjectId, request.Id, cancellationToken);
         if (entity is null)
@@ -18,4 +24,3 @@ public sealed class UpdateProjectCorrespondenceCommandHandler(IProjectCorrespond
         return Result.Success(ProjectCorrespondenceDto.FromEntity(entity));
     }
 }
-

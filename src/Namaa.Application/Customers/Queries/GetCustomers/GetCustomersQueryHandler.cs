@@ -11,13 +11,14 @@ public sealed class GetCustomersQueryHandler(
 {
     public async Task<Result<IReadOnlyList<CustomerDto>>> Handle(
         GetCustomersQuery request,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         var customers = await customerRepository.GetAllAsync(cancellationToken);
-
         return Result.Success<IReadOnlyList<CustomerDto>>(
             customers
-                .Select(CustomerDto.FromEntity)
-                .ToArray());
+                                .Select(CustomerDto.FromEntity)
+                                .ToArray()
+        );
     }
 }

@@ -14,22 +14,56 @@ namespace Namaa.Api.Controllers;
 public sealed class ProjectCorrespondencesController(ISender sender) : ControllerBase
 {
     [HttpPost]
-    public async Task<IActionResult> Create(long projectId, CreateProjectCorrespondenceRequest request, CancellationToken cancellationToken)
+    public async Task<IActionResult> Create(
+        long projectId,
+        CreateProjectCorrespondenceRequest request,
+        CancellationToken cancellationToken
+    )
     {
-        var result = await sender.Send(new CreateProjectCorrespondenceCommand(projectId, request.CorrespondenceType, request.Subject, request.CorrespondenceDate, request.ReferenceNumber, request.Notes), cancellationToken);
-        return result.IsFailure ? result.ToActionResult(this) : CreatedAtAction(nameof(GetById), new { projectId, id = result.Value.Id }, result.Value);
+        var result = await sender.Send(
+            new CreateProjectCorrespondenceCommand(
+            projectId,
+            request.CorrespondenceType,
+            request.Subject,
+            request.CorrespondenceDate,
+            request.ReferenceNumber,
+            request.Notes
+        ),
+            cancellationToken
+        );
+        return result.IsFailure ? result.ToActionResult(this) : CreatedAtAction(nameof(GetById), new
+        {
+            projectId,
+            id = result.Value.Id
+        }, result.Value);
     }
 
     [HttpGet]
     public async Task<IActionResult> GetAll(long projectId, CancellationToken cancellationToken) =>
-        (await sender.Send(new GetProjectCorrespondencesQuery(projectId), cancellationToken)).ToActionResult(this);
+                (await sender.Send(new GetProjectCorrespondencesQuery(projectId), cancellationToken)).ToActionResult(this);
 
     [HttpGet("{id:long}")]
     public async Task<IActionResult> GetById(long projectId, long id, CancellationToken cancellationToken) =>
-        (await sender.Send(new GetProjectCorrespondenceByIdQuery(projectId, id), cancellationToken)).ToActionResult(this);
+                (await sender.Send(new GetProjectCorrespondenceByIdQuery(projectId, id), cancellationToken)).ToActionResult(this);
 
     [HttpPut("{id:long}")]
-    public async Task<IActionResult> Update(long projectId, long id, UpdateProjectCorrespondenceRequest request, CancellationToken cancellationToken) =>
-        (await sender.Send(new UpdateProjectCorrespondenceCommand(projectId, id, request.CorrespondenceType, request.Subject, request.CorrespondenceDate, request.ReferenceNumber, request.Notes), cancellationToken)).ToActionResult(this);
+    public async Task<IActionResult> Update(
+        long projectId,
+        long id,
+        UpdateProjectCorrespondenceRequest request,
+        CancellationToken cancellationToken
+    ) =>
+                (await sender.Send(
+                    new UpdateProjectCorrespondenceCommand(
+                    projectId,
+                    id,
+                    request.CorrespondenceType,
+                    request.Subject,
+                    request.CorrespondenceDate,
+                    request.ReferenceNumber,
+                    request.Notes
+                ),
+                    cancellationToken
+                ))
+        .ToActionResult(this);
 }
-

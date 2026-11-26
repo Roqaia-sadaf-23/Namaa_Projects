@@ -2,9 +2,18 @@ namespace Namaa.Application.Abstractions.Authentication;
 
 public interface ICurrentUser
 {
-    long? UserId { get; }
+    long? UserId
+    {
+        get;
+    }
 
-    bool IsAuthenticated { get; }
+    bool IsAuthenticated
+    {
+        get;
+    }
 
-    IReadOnlyCollection<string> Roles { get; }
+    IReadOnlyCollection<string> Roles
+    {
+        get;
+    }
 }

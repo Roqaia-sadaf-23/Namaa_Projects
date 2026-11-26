@@ -9,12 +9,14 @@ namespace Namaa.Application.Customers.Commands.CreateCustomer;
 
 public sealed class CreateCustomerCommandHandler(
     ICustomerRepository customerRepository,
-    IApplicationDbContext dbContext)
+    IApplicationDbContext dbContext
+)
     : IRequestHandler<CreateCustomerCommand, Result<CustomerDto>>
 {
     public async Task<Result<CustomerDto>> Handle(
         CreateCustomerCommand request,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         if (await customerRepository.ExistsByCodeAsync(
                 request.CustomerCode,
@@ -22,15 +24,13 @@ public sealed class CreateCustomerCommandHandler(
         {
             return Result.Failure<CustomerDto>(CustomerErrors.DuplicateCustomerCode);
         }
-
         var customer = Customer.Create(
             request.CustomerCode,
             request.Name,
-            request.CustomerType);
-
+            request.CustomerType
+        );
         await customerRepository.AddAsync(customer, cancellationToken);
         await dbContext.SaveChangesAsync(cancellationToken);
-
         return Result.Success(CustomerDto.FromEntity(customer));
     }
 }

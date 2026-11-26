@@ -5,4 +5,3 @@ using Namaa.Domain.Common.Results;
 namespace Namaa.Application.Branches.Queries.GetBranches;
 
 public sealed record GetBranchesQuery : IRequest<Result<IReadOnlyList<BranchDto>>>;
-

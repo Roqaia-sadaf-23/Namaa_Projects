@@ -14,7 +14,8 @@ public class ProjectFile
         long fileSizeBytes,
         string? contentType,
         string? description,
-        DateTime uploadedAt)
+        DateTime uploadedAt
+    )
     {
         ProjectId = DomainGuard.Positive(projectId, nameof(projectId));
         UploadedByUserId = DomainGuard.Positive(uploadedByUserId, nameof(uploadedByUserId));
@@ -26,18 +27,71 @@ public class ProjectFile
         UploadedAt = uploadedAt;
     }
 
-    public long Id { get; private set; }
-    public long ProjectId { get; private set; }
-    public long UploadedByUserId { get; private set; }
-    public string FileName { get; private set; } = string.Empty;
-    public string StorageKey { get; private set; } = string.Empty;
-    public string? ContentType { get; private set; }
-    public long FileSizeBytes { get; private set; }
-    public string? Description { get; private set; }
-    public DateTime UploadedAt { get; private set; }
+    public long Id
+    {
+        get;
+        private set;
+    }
 
-    public Project Project { get; private set; } = null!;
-    public User UploadedByUser { get; private set; } = null!;
+    public long ProjectId
+    {
+        get;
+        private set;
+    }
+
+    public long UploadedByUserId
+    {
+        get;
+        private set;
+    }
+
+    public string FileName
+    {
+        get;
+        private set;
+    } = string.Empty;
+
+    public string StorageKey
+    {
+        get;
+        private set;
+    } = string.Empty;
+
+    public string? ContentType
+    {
+        get;
+        private set;
+    }
+
+    public long FileSizeBytes
+    {
+        get;
+        private set;
+    }
+
+    public string? Description
+    {
+        get;
+        private set;
+    }
+
+    public DateTime UploadedAt
+    {
+        get;
+        private set;
+    }
+
+    public Project Project
+    {
+        get;
+        private set;
+    } = null!;
+
+    public User UploadedByUser
+    {
+        get;
+        private set;
+    } = null!;
 
     public static ProjectFile Create(
         long projectId,
@@ -47,9 +101,18 @@ public class ProjectFile
         long fileSizeBytes,
         string? contentType = null,
         string? description = null,
-        DateTime? uploadedAt = null) =>
-        new(projectId, uploadedByUserId, fileName, storageKey, fileSizeBytes,
-            contentType, description, uploadedAt ?? DateTime.UtcNow);
+        DateTime? uploadedAt = null
+    ) =>
+                new(
+                    projectId,
+                    uploadedByUserId,
+                    fileName,
+                    storageKey,
+                    fileSizeBytes,
+                    contentType,
+                    description,
+                    uploadedAt ?? DateTime.UtcNow
+                );
 
     public void UpdateDescription(string? description) => Description = description;
 }

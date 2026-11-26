@@ -14,13 +14,13 @@ public sealed class ConcurrencyBehavior<TRequest, TResponse>(
     public async Task<TResponse> Handle(
         TRequest request,
         RequestHandlerDelegate<TResponse> next,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         if (request is not IConcurrencyCommand concurrencyCommand)
         {
             return await next();
         }
-
         if (!ConcurrencyToken.TryDecode(concurrencyCommand.RowVersion, out var rowVersion))
         {
             throw new ValidationException(
@@ -28,12 +28,12 @@ public sealed class ConcurrencyBehavior<TRequest, TResponse>(
                 {
                     new ValidationFailure(
                         nameof(IConcurrencyCommand.RowVersion),
-                        "RowVersion is required and must be a valid Base64 value that decodes to exactly 8 bytes.")
-                });
+                        "RowVersion is required and must be a valid Base64 value that decodes to exactly 8 bytes."
+                    )
+                }
+            );
         }
-
         concurrencyTokenContext.UseExpectedRowVersion(rowVersion);
-
         try
         {
             return await next();

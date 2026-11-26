@@ -12,15 +12,15 @@ public sealed class GetProjectMemberByIdQueryHandler(
 {
     public async Task<Result<ProjectMemberDto>> Handle(
         GetProjectMemberByIdQuery request,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         var member = await projectMemberRepository.FindByIdAsync(
             request.ProjectId,
             request.Id,
             cancellationToken);
-
         return member is null
-            ? Result.Failure<ProjectMemberDto>(ProjectMemberErrors.NotFound)
-            : Result.Success(ProjectMemberDto.FromEntity(member));
+                            ? Result.Failure<ProjectMemberDto>(ProjectMemberErrors.NotFound)
+                            : Result.Success(ProjectMemberDto.FromEntity(member));
     }
 }

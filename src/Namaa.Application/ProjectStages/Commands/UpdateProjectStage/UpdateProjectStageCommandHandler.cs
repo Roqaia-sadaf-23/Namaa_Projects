@@ -8,23 +8,23 @@ namespace Namaa.Application.ProjectStages.Commands.UpdateProjectStage;
 
 public sealed class UpdateProjectStageCommandHandler(
     IProjectStageRepository projectStageRepository,
-    IApplicationDbContext dbContext)
+    IApplicationDbContext dbContext
+)
     : IRequestHandler<UpdateProjectStageCommand, Result<ProjectStageDto>>
 {
     public async Task<Result<ProjectStageDto>> Handle(
         UpdateProjectStageCommand request,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         var stage = await projectStageRepository.FindForUpdateAsync(
             request.ProjectId,
             request.Id,
             cancellationToken);
-
         if (stage is null)
         {
             return Result.Failure<ProjectStageDto>(ProjectStageErrors.NotFound);
         }
-
         stage.Update(
             request.Name,
             request.StageOrder,
@@ -32,10 +32,9 @@ public sealed class UpdateProjectStageCommandHandler(
             request.ProgressPercentage,
             request.Description,
             request.StartDate,
-            request.EndDate);
-
+            request.EndDate
+        );
         await dbContext.SaveChangesAsync(cancellationToken);
-
         return Result.Success(ProjectStageDto.FromEntity(stage));
     }
 }

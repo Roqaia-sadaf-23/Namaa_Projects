@@ -9,7 +9,8 @@ public sealed class ProjectMemberRepository(NamaaDbContext dbContext) : IProject
     public Task<bool> ExistsAsync(
         long projectId,
         long userId,
-        CancellationToken cancellationToken = default) =>
+        CancellationToken cancellationToken = default
+    ) =>
         dbContext.ProjectMembers
             .AsNoTracking()
             .AnyAsync(
@@ -19,34 +20,40 @@ public sealed class ProjectMemberRepository(NamaaDbContext dbContext) : IProject
     public Task<ProjectMember?> FindByIdAsync(
         long projectId,
         long id,
-        CancellationToken cancellationToken = default) =>
-        dbContext.ProjectMembers
-            .AsNoTracking()
-            .SingleOrDefaultAsync(
-                member => member.ProjectId == projectId && member.Id == id,
-                cancellationToken);
+        CancellationToken cancellationToken = default
+    ) =>
+                dbContext.ProjectMembers
+                    .AsNoTracking()
+                    .SingleOrDefaultAsync(
+                    member => member.ProjectId == projectId && member.Id == id,
+                    cancellationToken
+                );
 
     public Task<ProjectMember?> FindForUpdateAsync(
         long projectId,
         long id,
-        CancellationToken cancellationToken = default) =>
-        dbContext.ProjectMembers
-            .SingleOrDefaultAsync(
-                member => member.ProjectId == projectId && member.Id == id,
-                cancellationToken);
+        CancellationToken cancellationToken = default
+    ) =>
+                dbContext.ProjectMembers
+                    .SingleOrDefaultAsync(
+                    member => member.ProjectId == projectId && member.Id == id,
+                    cancellationToken
+                );
 
     public async Task<IReadOnlyList<ProjectMember>> GetByProjectIdAsync(
         long projectId,
-        CancellationToken cancellationToken = default) =>
-        await dbContext.ProjectMembers
-            .AsNoTracking()
-            .Where(member => member.ProjectId == projectId)
-            .OrderBy(member => member.JoinedAt)
-            .ThenBy(member => member.Id)
-            .ToListAsync(cancellationToken);
+        CancellationToken cancellationToken = default
+    ) =>
+                await dbContext.ProjectMembers
+                    .AsNoTracking()
+                    .Where(member => member.ProjectId == projectId)
+        .OrderBy(member => member.JoinedAt)
+        .ThenBy(member => member.Id)
+        .ToListAsync(cancellationToken);
 
     public async Task AddAsync(
         ProjectMember member,
-        CancellationToken cancellationToken = default) =>
-        await dbContext.ProjectMembers.AddAsync(member, cancellationToken);
+        CancellationToken cancellationToken = default
+    ) =>
+                await dbContext.ProjectMembers.AddAsync(member, cancellationToken);
 }

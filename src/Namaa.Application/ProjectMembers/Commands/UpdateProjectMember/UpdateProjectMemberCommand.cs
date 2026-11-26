@@ -8,4 +8,5 @@ public sealed record UpdateProjectMemberCommand(
     long ProjectId,
     long Id,
     string? ProjectRole,
-    DateTime? LeftAt) : IRequest<Result<ProjectMemberDto>>;
+    DateTime? LeftAt
+) : IRequest<Result<ProjectMemberDto>>;

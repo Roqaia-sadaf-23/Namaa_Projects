@@ -12,11 +12,29 @@ public class Role
         Description = description;
     }
 
-    public byte Id { get; private set; }
-    public string Name { get; private set; } = string.Empty;
-    public string? Description { get; private set; }
+    public byte Id
+    {
+        get;
+        private set;
+    }
 
-    public ICollection<User> Users { get; private set; } = new List<User>();
+    public string Name
+    {
+        get;
+        private set;
+    } = string.Empty;
+
+    public string? Description
+    {
+        get;
+        private set;
+    }
+
+    public ICollection<User> Users
+    {
+        get;
+        private set;
+    } = new List<User>();
 
     public static Role Create(string name, string? description = null) => new(name, description);
 

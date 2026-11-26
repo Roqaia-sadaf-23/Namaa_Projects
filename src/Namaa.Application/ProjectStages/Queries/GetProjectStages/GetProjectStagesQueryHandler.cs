@@ -8,12 +8,14 @@ namespace Namaa.Application.ProjectStages.Queries.GetProjectStages;
 
 public sealed class GetProjectStagesQueryHandler(
     IProjectStageRepository projectStageRepository,
-    IProjectRepository projectRepository)
+    IProjectRepository projectRepository
+)
     : IRequestHandler<GetProjectStagesQuery, Result<IReadOnlyList<ProjectStageDto>>>
 {
     public async Task<Result<IReadOnlyList<ProjectStageDto>>> Handle(
         GetProjectStagesQuery request,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         if (await projectRepository.FindByIdAsync(
                 request.ProjectId,
@@ -22,14 +24,13 @@ public sealed class GetProjectStagesQueryHandler(
             return Result.Failure<IReadOnlyList<ProjectStageDto>>(
                 ProjectStageErrors.ProjectNotFound);
         }
-
         var stages = await projectStageRepository.GetByProjectIdAsync(
-            request.ProjectId,
-            cancellationToken);
-
+                            request.ProjectId,
+                            cancellationToken);
         return Result.Success<IReadOnlyList<ProjectStageDto>>(
             stages
-                .Select(ProjectStageDto.FromEntity)
-                .ToArray());
+                                .Select(ProjectStageDto.FromEntity)
+                                .ToArray()
+        );
     }
 }

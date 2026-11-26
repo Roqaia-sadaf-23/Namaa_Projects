@@ -25,8 +25,10 @@ public sealed class ProjectFilesController(ISender sender) : ControllerBase
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Upload(
         long projectId,
-        [FromForm] UploadProjectFileRequest request,
-        CancellationToken cancellationToken)
+        [FromForm]
+ UploadProjectFileRequest request,
+        CancellationToken cancellationToken
+    )
     {
         await using var content = request.File.OpenReadStream();
         var command = new UploadProjectFileCommand(
@@ -35,16 +37,20 @@ public sealed class ProjectFilesController(ISender sender) : ControllerBase
             request.File.FileName,
             request.File.ContentType,
             request.File.Length,
-            request.Description);
-
+            request.Description
+        );
         var result = await sender.Send(command, cancellationToken);
-
         return result.IsFailure
-            ? result.ToActionResult(this)
-            : CreatedAtAction(
-                nameof(GetById),
-                new { projectId, id = result.Value.Id },
-                result.Value);
+                            ? result.ToActionResult(this)
+                            : CreatedAtAction(
+                                nameof(GetById),
+                                new
+                                {
+                                    projectId,
+                                    id = result.Value.Id
+                                },
+                                result.Value
+                            );
     }
 
     [HttpGet("{id:long}/download")]
@@ -55,15 +61,15 @@ public sealed class ProjectFilesController(ISender sender) : ControllerBase
     public async Task<IActionResult> Download(
         long projectId,
         long id,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         var result = await sender.Send(
             new DownloadProjectFileQuery(projectId, id),
             cancellationToken);
-
         return result.IsFailure
-            ? result.ToActionResult(this)
-            : File(result.Value.Content, result.Value.ContentType, result.Value.FileName);
+                            ? result.ToActionResult(this)
+                            : File(result.Value.Content, result.Value.ContentType, result.Value.FileName);
     }
 
     [HttpGet]
@@ -72,12 +78,12 @@ public sealed class ProjectFilesController(ISender sender) : ControllerBase
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetAll(
         long projectId,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         var result = await sender.Send(
             new GetProjectFilesQuery(projectId),
             cancellationToken);
-
         return result.ToActionResult(this);
     }
 
@@ -88,12 +94,12 @@ public sealed class ProjectFilesController(ISender sender) : ControllerBase
     public async Task<IActionResult> GetById(
         long projectId,
         long id,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         var result = await sender.Send(
             new GetProjectFileByIdQuery(projectId, id),
             cancellationToken);
-
         return result.ToActionResult(this);
     }
 
@@ -105,15 +111,16 @@ public sealed class ProjectFilesController(ISender sender) : ControllerBase
         long projectId,
         long id,
         UpdateProjectFileRequest request,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         var result = await sender.Send(
             new UpdateProjectFileCommand(
                 projectId,
                 id,
                 request.Description),
-            cancellationToken);
-
+            cancellationToken
+        );
         return result.ToActionResult(this);
     }
 }

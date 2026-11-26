@@ -8,12 +8,14 @@ namespace Namaa.Application.ProjectFiles.Queries.GetProjectFiles;
 
 public sealed class GetProjectFilesQueryHandler(
     IProjectFileRepository projectFileRepository,
-    IProjectRepository projectRepository)
+    IProjectRepository projectRepository
+)
     : IRequestHandler<GetProjectFilesQuery, Result<IReadOnlyList<ProjectFileDto>>>
 {
     public async Task<Result<IReadOnlyList<ProjectFileDto>>> Handle(
         GetProjectFilesQuery request,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         if (await projectRepository.FindByIdAsync(
                 request.ProjectId,
@@ -22,14 +24,13 @@ public sealed class GetProjectFilesQueryHandler(
             return Result.Failure<IReadOnlyList<ProjectFileDto>>(
                 ProjectFileErrors.ProjectNotFound);
         }
-
         var files = await projectFileRepository.GetByProjectIdAsync(
-            request.ProjectId,
-            cancellationToken);
-
+                            request.ProjectId,
+                            cancellationToken);
         return Result.Success<IReadOnlyList<ProjectFileDto>>(
             files
-                .Select(ProjectFileDto.FromEntity)
-                .ToArray());
+                                .Select(ProjectFileDto.FromEntity)
+                                .ToArray()
+        );
     }
 }

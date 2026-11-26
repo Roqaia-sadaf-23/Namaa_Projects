@@ -8,17 +8,20 @@ public static class TechnicalLogging
         LoggerConfiguration loggerConfiguration,
         IConfiguration configuration,
         string applicationName,
-        string environmentName)
+        string environmentName
+    )
     {
         ArgumentNullException.ThrowIfNull(loggerConfiguration);
         ArgumentNullException.ThrowIfNull(configuration);
         ArgumentException.ThrowIfNullOrWhiteSpace(applicationName);
         ArgumentException.ThrowIfNullOrWhiteSpace(environmentName);
-
         return loggerConfiguration
-            .ReadFrom.Configuration(configuration)
-            .Enrich.FromLogContext()
-            .Enrich.WithProperty("ApplicationName", applicationName)
-            .Enrich.WithProperty("EnvironmentName", environmentName);
+                            .ReadFrom.Configuration(configuration)
+                            .Enrich
+.FromLogContext()
+                .Enrich
+                .WithProperty("ApplicationName", applicationName)
+                .Enrich
+                .WithProperty("EnvironmentName", environmentName);
     }
 }

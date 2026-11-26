@@ -6,4 +6,5 @@ public sealed record CreateProjectStageRequest(
     string Status,
     string? Description,
     DateTime? StartDate,
-    DateTime? EndDate);
+    DateTime? EndDate
+);

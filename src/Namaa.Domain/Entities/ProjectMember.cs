@@ -14,18 +14,56 @@ public class ProjectMember
         ProjectRole = projectRole;
     }
 
-    public long Id { get; private set; }
-    public long ProjectId { get; private set; }
-    public long UserId { get; private set; }
-    public string? ProjectRole { get; private set; }
-    public DateTime JoinedAt { get; private set; }
-    public DateTime? LeftAt { get; private set; }
+    public long Id
+    {
+        get;
+        private set;
+    }
 
-    public Project Project { get; private set; } = null!;
-    public User User { get; private set; } = null!;
+    public long ProjectId
+    {
+        get;
+        private set;
+    }
+
+    public long UserId
+    {
+        get;
+        private set;
+    }
+
+    public string? ProjectRole
+    {
+        get;
+        private set;
+    }
+
+    public DateTime JoinedAt
+    {
+        get;
+        private set;
+    }
+
+    public DateTime? LeftAt
+    {
+        get;
+        private set;
+    }
+
+    public Project Project
+    {
+        get;
+        private set;
+    } = null!;
+
+    public User User
+    {
+        get;
+        private set;
+    } = null!;
 
     public static ProjectMember Create(long projectId, long userId, DateTime joinedAt, string? projectRole = null) =>
-        new(projectId, userId, joinedAt, projectRole);
+                new(projectId, userId, joinedAt, projectRole);
 
     public void ChangeRole(string? projectRole) => ProjectRole = projectRole;
 
