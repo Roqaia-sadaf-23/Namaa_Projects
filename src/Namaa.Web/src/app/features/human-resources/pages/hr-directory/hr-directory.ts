@@ -71,7 +71,9 @@ export class HrDirectory {
     });
   }
   setSearch(value: string): void { this.searchTerm.set(value); }
+  setSearchFromEvent(event: Event): void { this.setSearch((event.target as HTMLInputElement).value); }
   setStatus(value: string): void { this.statusFilter.set(value === 'active' || value === 'inactive' ? value : 'all'); }
+  setStatusFromEvent(event: Event): void { this.setStatus((event.target as HTMLSelectElement).value); }
   beginEdit(user: UserRecord): void {
     this.editingUser.set(user); this.saveSuccess.set(false); this.saveError.set(null);
     this.form.reset({ fullName: user.fullName, email: user.email ?? '', phoneNumber: user.phoneNumber ?? '', roleId: user.roleId, isActive: user.isActive, rowVersion: user.rowVersion });
