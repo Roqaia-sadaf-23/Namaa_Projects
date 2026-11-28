@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signa
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { LanguageService } from '../../../../core/i18n/language.service';
 import { Project, ProjectStatus } from '../../../../core/models/project.model';
 import { ChangeProjectStatusRequest, CreateProjectRequest, ProjectApi, UpdateProjectRequest } from '../../../../core/services/project-api';
@@ -12,7 +13,7 @@ const STATUS_KEYS: Record<ProjectStatus, TranslationKey> = {
 };
 
 @Component({
-  selector: 'app-project-list', standalone: true, imports: [ReactiveFormsModule], templateUrl: './project-list.html', styleUrl: './project-list.scss',
+  selector: 'app-project-list', standalone: true, imports: [ReactiveFormsModule, RouterLink], templateUrl: './project-list.html', styleUrl: './project-list.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProjectList {
@@ -55,6 +56,7 @@ export class ProjectList {
     });
   }
   setSearch(value: string): void { this.searchTerm.set(value); }
+  setSearchFromEvent(event: Event): void { this.setSearch((event.target as HTMLInputElement).value); }
   openCreate(): void {
     this.form.controls.customerId.enable(); this.form.controls.projectCode.enable();
     this.editingProject.set(null); this.formError.set(null); this.form.reset({ customerId: 0, projectCode: '', name: '', budgetAmount: 0, description: '', location: '', startDate: '', endDate: '' });

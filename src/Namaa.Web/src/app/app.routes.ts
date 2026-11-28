@@ -29,6 +29,12 @@ export const routes: Routes = [
           import('./features/dashboard/pages/dashboard/dashboard').then((m) => m.Dashboard),
       },
       {
+        path: 'projects/:id',
+        canActivate: [roleGuard],
+        data: { titleKey: 'projectDetail.title', roles: [NAMAA_ROLES.Administrator, NAMAA_ROLES.ProjectManager] },
+        loadComponent: () => import('./features/projects/pages/project-detail/project-detail').then((m) => m.ProjectDetail),
+      },
+      {
         path: 'projects',
         canActivate: [roleGuard],
         data: {
