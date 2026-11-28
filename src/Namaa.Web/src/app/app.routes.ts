@@ -15,7 +15,7 @@ export const routes: Routes = [
       import('./features/auth/pages/forbidden/forbidden').then((m) => m.Forbidden),
   },
   {
-    path: '', //canActivate: [authGuard],
+    path: '', canActivate: [authGuard],
     component: MainLayout,
     children: [
       {
