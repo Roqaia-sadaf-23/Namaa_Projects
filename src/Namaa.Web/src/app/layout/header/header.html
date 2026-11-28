@@ -10,11 +10,12 @@
   </div>
   <div class="header-actions">
     <span class="workspace-label">{{ language.translate('header.workspace') }}</span>
+    @if (auth.developmentMode) { <span class="development-badge" role="status">{{ language.translate('header.developmentAuth') }}</span> }
     @if (auth.email(); as email) { <span class="account-label">{{ email }}</span> }
     <button class="language-button" type="button" [attr.aria-label]="language.translate('header.language')" [attr.title]="language.translate('header.language')" (click)="language.toggle()">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>
       <span>{{ language.translate('header.languageText') }}</span>
     </button>
-    <button class="logout-button" type="button" (click)="logoutRequested.emit()">{{ language.translate('nav.logout') }}</button>
+    @if (!auth.developmentMode) { <button class="logout-button" type="button" (click)="logoutRequested.emit()">{{ language.translate('nav.logout') }}</button> }
   </div>
 </header>

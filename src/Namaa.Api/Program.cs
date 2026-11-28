@@ -64,6 +64,9 @@ try
     builder.Services.AddScoped<ICurrentUser, HttpContextCurrentUser>();
     builder.Services.AddApplication();
     builder.Services.AddInfrastructure(builder.Configuration);
+    builder.Services.AddNamaaDevelopmentAuthentication(
+        builder.Configuration,
+        builder.Environment.EnvironmentName);
 
     var app = builder.Build();
 

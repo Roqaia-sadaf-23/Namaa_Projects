@@ -1,7 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { Observable, catchError, finalize, map, of, shareReplay, switchMap, tap, throwError } from 'rxjs';
-import { AuthSession, AuthTokenResponse, LoginRequest, NamaaRole } from './auth.models';
+import { AuthSession, AuthTokenResponse, LoginRequest, NAMAA_ROLES } from './auth.models';
+import { isDevelopmentAuthenticationEnabled } from './development-auth.config';
 
 const ACCESS_REFRESH_SKEW_MS = 60_000;
 const ROLE_CLAIM = 'http://schemas.microsoft.com/ws/2008/06/identity/claims/role';
@@ -13,8 +14,9 @@ export class AuthService {
   private readonly currentSession = signal<AuthSession | null>(null);
   private refreshInFlight: Observable<string> | null = null;
 
+  readonly developmentMode = isDevelopmentAuthenticationEnabled();
   readonly authenticated = computed(() => this.hasSession());
-  readonly roles = computed(() => this.currentSession()?.roles ?? []);
+  readonly roles = computed(() => this.developmentMode ? [NAMAA_ROLES.Administrator] : this.currentSession()?.roles ?? []);
   readonly email = computed(() => this.currentSession()?.email ?? null);
 
   login(request: LoginRequest): Observable<AuthTokenResponse> {
@@ -24,6 +26,7 @@ export class AuthService {
   }
 
   hasSession(): boolean {
+    if (this.developmentMode) return true;
     const session = this.currentSession();
     if (!session) return false;
     if (session.refreshTokenExpiresAt <= Date.now()) {
@@ -34,6 +37,7 @@ export class AuthService {
   }
 
   hasAnyRole(requiredRoles: readonly string[]): boolean {
+    if (this.developmentMode) return requiredRoles.length === 0 || requiredRoles.includes(NAMAA_ROLES.Administrator);
     if (requiredRoles.length === 0) return this.hasSession();
     const currentRoles = this.roles();
     return this.hasSession() && requiredRoles.some((role) => currentRoles.includes(role));
@@ -71,6 +75,7 @@ export class AuthService {
   }
 
   logout(): Observable<void> {
+    if (this.developmentMode) return of(void 0);
     const initialRefreshToken = this.currentSession()?.refreshToken;
     const pendingRefresh = this.refreshInFlight;
     this.clearSession();

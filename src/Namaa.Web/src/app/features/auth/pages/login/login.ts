@@ -8,8 +8,12 @@ import { LanguageService } from '../../../../core/i18n/language.service';
 import { TranslationKey } from '../../../../core/i18n/translations';
 
 @Component({
-  selector: 'app-login', standalone: true, imports: [ReactiveFormsModule], templateUrl: './login.html',
-  styleUrl: './login.scss', changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: 'app-login',
+  standalone: true,
+  imports: [ReactiveFormsModule],
+  templateUrl: './login.html',
+  styleUrl: './login.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Login {
   protected readonly language = inject(LanguageService);
@@ -41,29 +45,42 @@ export class Login {
     this.errorKey.set(null);
     this.sessionExpired.set(false);
     const { email, password } = this.form.getRawValue();
-    this.auth.login({ email: email.trim(), password }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: () => {
-        this.submitting.set(false);
-        void this.router.navigateByUrl(this.destinationAfterLogin());
-      },
-      error: (error: HttpErrorResponse) => {
-        this.submitting.set(false);
-        this.errorKey.set(error.status === 0 ? 'auth.login.serviceError' : 'auth.login.credentialsError');
-      },
-    });
+    this.auth
+      .login({ email: email.trim(), password })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.submitting.set(false);
+          void this.router.navigateByUrl(this.destinationAfterLogin());
+        },
+        error: (error: HttpErrorResponse) => {
+          this.submitting.set(false);
+          this.errorKey.set(
+            error.status === 0 ? 'auth.login.serviceError' : 'auth.login.credentialsError',
+          );
+        },
+      });
   }
 
-  t(key: TranslationKey): string { return this.language.translate(key); }
-  toggleLanguage(): void { this.language.toggle(); }
-  togglePasswordVisibility(): void { this.showPassword.update((visible) => !visible); }
+  t(key: TranslationKey): string {
+    return this.language.translate(key);
+  }
+  toggleLanguage(): void {
+    this.language.toggle();
+  }
+  togglePasswordVisibility(): void {
+    this.showPassword.update((visible) => !visible);
+  }
 
   private destinationAfterLogin(): string {
     const requested = this.route.snapshot.queryParamMap.get('returnUrl');
     if (requested?.startsWith('/') && !requested.startsWith('//')) {
-      const firstSegment = this.router.parseUrl(requested).root.children['primary']?.segments[0]?.path;
+      const firstSegment =
+        this.router.parseUrl(requested).root.children['primary']?.segments[0]?.path;
       if (firstSegment !== 'login') return requested;
     }
-    return this.auth.hasAnyRole([NAMAA_ROLES.HR]) && !this.auth.hasAnyRole([NAMAA_ROLES.Administrator, NAMAA_ROLES.ProjectManager])
+    return this.auth.hasAnyRole([NAMAA_ROLES.HR]) &&
+      !this.auth.hasAnyRole([NAMAA_ROLES.Administrator, NAMAA_ROLES.ProjectManager])
       ? '/hr'
       : '/dashboard';
   }

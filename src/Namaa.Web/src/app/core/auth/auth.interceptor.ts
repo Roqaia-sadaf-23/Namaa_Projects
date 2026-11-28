@@ -3,6 +3,7 @@ import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, Observable, switchMap, throwError } from 'rxjs';
 import { AuthService } from './auth.service';
+import { DEVELOPMENT_AUTH_REQUEST_HEADER } from './development-auth.config';
 
 const AUTH_RETRIED = new HttpContextToken<boolean>(() => false);
 
@@ -11,6 +12,9 @@ export const authInterceptor: HttpInterceptorFn = (request, next): Observable<Ht
 
   const auth = inject(AuthService);
   const router = inject(Router);
+  if (auth.developmentMode) {
+    return next(request.clone({ setHeaders: { [DEVELOPMENT_AUTH_REQUEST_HEADER]: 'enabled' } }));
+  }
   const retryAfterRefresh = request.context.get(AUTH_RETRIED);
   const send = (accessToken: string, retried: boolean): Observable<HttpEvent<unknown>> => next(request.clone({
     setHeaders: { Authorization: `Bearer ${accessToken}` },
