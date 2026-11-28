@@ -1,0 +1,52 @@
+<div class="page-shell crm-page">
+  <header class="page-heading">
+    <div><span class="eyebrow">{{ language.translate('nav.crm') }}</span><h1>{{ language.translate('crm.title') }}</h1><p>{{ language.translate('crm.description') }}</p></div>
+    <div class="page-heading-actions"><a class="button button-secondary" routerLink="/crm/sales">{{ language.translate('sales.openWorkspace') }}</a><button class="button button-primary" type="button" (click)="openCreate()">{{ language.translate('crm.newCustomer') }}</button><button class="button button-secondary" type="button" (click)="load()" [disabled]="loading()">{{ language.translate('common.refresh') }}</button></div>
+  </header>
+  @if (loading()) { <div class="crm-loading" role="status">{{ language.translate('common.loading') }}</div> }
+  @else if (failed()) { <section class="notice notice-error" role="alert"><strong>{{ language.translate(forbidden() ? 'auth.forbidden.title' : 'common.unavailableTitle') }}</strong><p>{{ language.translate(forbidden() ? 'common.forbidden' : 'common.apiUnavailable') }}</p>@if (!forbidden()) { <button class="button button-secondary" type="button" (click)="load()">{{ language.translate('common.retry') }}</button> }</section> }
+  @else {
+    <section class="surface-card customer-card">
+      <div class="customer-toolbar"><div><h2>{{ language.translate('crm.customers') }}</h2><p>{{ filteredCustomers().length }} / {{ customers().length }} {{ language.translate('crm.records') }}</p></div><label class="customer-search"><span class="visually-hidden">{{ language.translate('common.search') }}</span><input class="field-control" type="search" [value]="searchTerm()" (input)="setSearchFromEvent($event)" [attr.placeholder]="language.translate('common.searchPlaceholder')" /></label></div>
+      <div class="data-table-wrap"><table class="data-table"><thead><tr><th>{{ language.translate('dashboard.code') }}</th><th>{{ language.translate('crm.customerName') }}</th><th>{{ language.translate('crm.customerType') }}</th><th>{{ language.translate('hr.email') }}</th><th>{{ language.translate('crm.city') }}</th><th>{{ language.translate('hr.status') }}</th><th>{{ language.translate('common.actions') }}</th></tr></thead><tbody>
+        @for (customer of filteredCustomers(); track customer.id) { <tr><td class="customer-code">{{ customer.customerCode }}</td><td><strong>{{ customer.name }}</strong></td><td>{{ customer.customerType }}</td><td>{{ customer.email || '—' }}</td><td>{{ customer.city || '—' }}</td><td><span class="status-badge" [class]="customer.isActive ? 'status-badge status-positive' : 'status-badge status-neutral'">{{ language.translate(customer.isActive ? 'common.active' : 'common.inactive') }}</span></td><td class="customer-actions"><button class="button button-secondary edit-button" type="button" (click)="openEdit(customer)">{{ language.translate('common.edit') }}</button><button class="button button-secondary edit-button" type="button" (click)="openContacts(customer)">{{ language.translate('crm.contacts') }}</button></td></tr> }
+        @empty { <tr><td colspan="7"><div class="empty-state">{{ searchTerm() ? language.translate('common.noResults') : language.translate('crm.empty') }}</div></td></tr> }
+      </tbody></table></div>
+    </section>
+  }
+
+  @if (formOpen()) {
+    <div class="crm-backdrop" (click)="closeForm()"><section class="surface-card crm-dialog" role="dialog" aria-modal="true" aria-labelledby="customer-form-title" (click)="$event.stopPropagation()">
+      <header class="crm-dialog-heading"><div><span class="eyebrow">{{ language.translate('nav.crm') }}</span><h2 id="customer-form-title">{{ language.translate(editingCustomer() ? 'crm.editCustomer' : 'crm.newCustomer') }}</h2></div><button class="icon-close" type="button" [attr.aria-label]="language.translate('common.cancel')" (click)="closeForm()">×</button></header>
+      @if (formError(); as error) { <div class="notice notice-error" role="alert">{{ language.translate(error) }}</div> }
+      <form [formGroup]="form" (ngSubmit)="saveCustomer()" novalidate><div class="crm-form-grid">
+        <label class="form-field"><span>{{ language.translate('dashboard.code') }}</span><input class="field-control" formControlName="customerCode" maxlength="30" />@if (isCustomerInvalid('customerCode')) { <small class="form-error">{{ language.translate('crm.required') }}</small> }</label>
+        <label class="form-field"><span>{{ language.translate('crm.customerName') }}</span><input class="field-control" formControlName="name" maxlength="200" />@if (isCustomerInvalid('name')) { <small class="form-error">{{ language.translate('crm.required') }}</small> }</label>
+        <label class="form-field"><span>{{ language.translate('crm.customerType') }}</span><input class="field-control" formControlName="customerType" maxlength="50" />@if (isCustomerInvalid('customerType')) { <small class="form-error">{{ language.translate('crm.required') }}</small> }</label>
+        <label class="form-field"><span>{{ language.translate('hr.email') }}</span><input class="field-control" type="email" formControlName="email" />@if (isCustomerInvalid('email')) { <small class="form-error">{{ language.translate('hr.emailInvalid') }}</small> }</label>
+        <label class="form-field"><span>{{ language.translate('hr.phone') }}</span><input class="field-control" type="tel" formControlName="phoneNumber" /></label>
+        <label class="form-field"><span>{{ language.translate('crm.city') }}</span><input class="field-control" formControlName="city" /></label>
+        <label class="form-field form-field-wide"><span>{{ language.translate('crm.address') }}</span><input class="field-control" formControlName="address" /></label>
+        <label class="form-field"><span>{{ language.translate('crm.taxNumber') }}</span><input class="field-control" formControlName="taxNumber" /></label>
+        <label class="form-field"><span>{{ language.translate('crm.commercialRegister') }}</span><input class="field-control" formControlName="commercialRegister" /></label>
+        <label class="form-field"><span>{{ language.translate('crm.source') }}</span><input class="field-control" formControlName="source" /></label>
+        <label class="form-field form-field-wide"><span>{{ language.translate('common.description') }}</span><textarea class="field-control" rows="3" formControlName="notes"></textarea></label>
+      </div><div class="form-actions"><button class="button button-secondary" type="button" (click)="closeForm()">{{ language.translate('common.cancel') }}</button><button class="button button-primary" type="submit" [disabled]="saving()">{{ language.translate(saving() ? 'common.saving' : 'common.save') }}</button></div></form>
+    </section></div>
+  }
+
+  @if (selectedCustomer(); as customer) {
+    <div class="crm-backdrop" (click)="closeContacts()"><section class="surface-card crm-dialog" role="dialog" aria-modal="true" aria-labelledby="contacts-title" (click)="$event.stopPropagation()">
+      <header class="crm-dialog-heading"><div><span class="eyebrow">{{ customer.customerCode }}</span><h2 id="contacts-title">{{ language.translate('crm.contacts') }} · {{ customer.name }}</h2></div><button class="icon-close" type="button" [attr.aria-label]="language.translate('common.close')" (click)="closeContacts()">×</button></header>
+      @if (contactError(); as error) { <div class="notice notice-error" role="alert">{{ language.translate(error) }}</div> }
+      <button class="button button-primary" type="button" (click)="openAddContact()">{{ language.translate('crm.newContact') }}</button>
+      <div class="contact-list">@for (contact of contacts(); track contact.id) { <article class="contact-row"><div><strong>{{ contact.fullName }}</strong>@if (contact.isPrimary) { <span class="primary-contact">{{ language.translate('crm.primaryContact') }}</span> }<small>{{ contact.jobTitle || '—' }} · {{ contact.email || contact.phoneNumber || '—' }}</small></div><button class="button button-secondary edit-button" type="button" (click)="openEditContact(contact)">{{ language.translate('common.edit') }}</button></article> } @empty { <p class="empty-state">{{ language.translate('crm.noContacts') }}</p> }</div>
+      @if (contactFormOpen()) { <form class="contact-editor" [formGroup]="contactForm" (ngSubmit)="saveContact()" novalidate><h3>{{ language.translate(editingContact() ? 'crm.editContact' : 'crm.newContact') }}</h3><div class="crm-form-grid">
+        <label class="form-field"><span>{{ language.translate('crm.contactName') }}</span><input class="field-control" formControlName="fullName" />@if (contactForm.controls.fullName.invalid && contactForm.controls.fullName.touched) { <small class="form-error">{{ language.translate('crm.required') }}</small> }</label>
+        <label class="form-field"><span>{{ language.translate('crm.jobTitle') }}</span><input class="field-control" formControlName="jobTitle" /></label>
+        <label class="form-field"><span>{{ language.translate('hr.email') }}</span><input class="field-control" type="email" formControlName="email" /></label>
+        <label class="form-field"><span>{{ language.translate('hr.phone') }}</span><input class="field-control" type="tel" formControlName="phoneNumber" /></label>
+      </div>@if (contactForm.hasError('contactRequired') && (contactForm.touched || contactForm.dirty)) { <p class="form-error" role="alert">{{ language.translate('crm.contactMethodRequired') }}</p> }<label class="primary-toggle"><input type="checkbox" formControlName="isPrimary" />{{ language.translate('crm.primaryContact') }}</label><div class="form-actions"><button class="button button-secondary" type="button" (click)="closeContactForm()">{{ language.translate('common.cancel') }}</button><button class="button button-primary" type="submit" [disabled]="saving()">{{ language.translate('common.save') }}</button></div></form> }
+    </section></div>
+  }
+</div>

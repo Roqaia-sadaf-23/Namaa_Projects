@@ -6,6 +6,7 @@ import { Project } from '../../../../core/models/project.model';
 import { NotificationApi } from '../../../../core/services/notification-api';
 import { ProjectApi } from '../../../../core/services/project-api';
 import { AuthService } from '../../../../core/auth/auth.service';
+import { BusinessOverviewApi } from '../../../../core/services/business-overview-api';
 import { Dashboard } from './dashboard';
 
 const PROJECTS: Project[] = [
@@ -22,7 +23,7 @@ describe('Dashboard', () => {
     getUnread.mockReset().mockReturnValue(of([]));
     await TestBed.configureTestingModule({
       imports: [Dashboard],
-      providers: [provideZonelessChangeDetection(), provideRouter([]), { provide: ProjectApi, useValue: { getProjects } }, { provide: NotificationApi, useValue: { getUnread } }, { provide: AuthService, useValue: { hasAnyRole: () => true } }],
+      providers: [provideZonelessChangeDetection(), provideRouter([]), { provide: ProjectApi, useValue: { getProjects } }, { provide: NotificationApi, useValue: { getUnread } }, { provide: BusinessOverviewApi, useValue: { getUsers: () => of([]), getCustomers: () => of([]), getInvoices: () => of([]), getExpenses: () => of([]), getPayments: () => of([]), getPurchaseInvoices: () => of([]) } }, { provide: AuthService, useValue: { hasAnyRole: () => true } }],
     }).compileComponents();
   });
 

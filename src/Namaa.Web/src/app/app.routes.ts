@@ -5,15 +5,17 @@ import { NAMAA_ROLES } from './core/auth/auth.models';
 
 export const routes: Routes = [
   {
-    path: 'login', canActivate: [guestGuard],
+    path: 'login',
+    canActivate: [guestGuard],
     loadComponent: () => import('./features/auth/pages/login/login').then((m) => m.Login),
   },
   {
-    path: 'forbidden', canActivate: [authGuard],
-    loadComponent: () => import('./features/auth/pages/forbidden/forbidden').then((m) => m.Forbidden),
+    path: 'forbidden', //canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/auth/pages/forbidden/forbidden').then((m) => m.Forbidden),
   },
   {
-    path: '', canActivate: [authGuard],
+    path: '', //canActivate: [authGuard],
     component: MainLayout,
     children: [
       {
@@ -29,7 +31,10 @@ export const routes: Routes = [
       {
         path: 'projects',
         canActivate: [roleGuard],
-        data: { titleKey: 'projectList.title', roles: [NAMAA_ROLES.Administrator, NAMAA_ROLES.ProjectManager] },
+        data: {
+          titleKey: 'projectList.title',
+          roles: [NAMAA_ROLES.Administrator, NAMAA_ROLES.ProjectManager],
+        },
         loadComponent: () =>
           import('./features/projects/pages/project-list/project-list').then((m) => m.ProjectList),
       },
@@ -37,7 +42,34 @@ export const routes: Routes = [
         path: 'hr',
         canActivate: [roleGuard],
         data: { titleKey: 'nav.hr', roles: [NAMAA_ROLES.Administrator, NAMAA_ROLES.HR] },
-        loadComponent: () => import('./features/human-resources/pages/hr-directory/hr-directory').then((m) => m.HrDirectory),
+        loadComponent: () =>
+          import('./features/human-resources/pages/hr-directory/hr-directory').then(
+            (m) => m.HrDirectory,
+          ),
+      },
+      {
+        path: 'crm',
+        canActivate: [roleGuard],
+        data: { titleKey: 'nav.crm', roles: [NAMAA_ROLES.Administrator, NAMAA_ROLES.Sales] },
+        loadComponent: () => import('./features/crm/pages/customer-directory/customer-directory').then((m) => m.CustomerDirectory),
+      },
+      {
+        path: 'crm/sales',
+        canActivate: [roleGuard],
+        data: { titleKey: 'sales.title', roles: [NAMAA_ROLES.Administrator, NAMAA_ROLES.Sales] },
+        loadComponent: () => import('./features/crm/pages/sales-workspace/sales-workspace').then((m) => m.SalesWorkspace),
+      },
+      {
+        path: 'finance',
+        canActivate: [roleGuard],
+        data: { titleKey: 'nav.finance', roles: [NAMAA_ROLES.Administrator, NAMAA_ROLES.Accountant] },
+        loadComponent: () => import('./features/finance/pages/finance-workspace/finance-workspace').then((m) => m.FinanceWorkspace),
+      },
+      {
+        path: 'procurement',
+        canActivate: [roleGuard],
+        data: { titleKey: 'nav.procurement', roles: [NAMAA_ROLES.Administrator, NAMAA_ROLES.Procurement] },
+        loadComponent: () => import('./features/procurement/pages/procurement-workspace/procurement-workspace').then((m) => m.ProcurementWorkspace),
       },
     ],
   },

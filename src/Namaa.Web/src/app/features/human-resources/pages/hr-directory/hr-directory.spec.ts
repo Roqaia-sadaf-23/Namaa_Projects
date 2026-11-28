@@ -3,6 +3,8 @@ import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { UserRecord } from '../../../../core/models/user.model';
 import { UserApi } from '../../../../core/services/user-api';
+import { RoleApi } from '../../../../core/services/role-api';
+import { AuthService } from '../../../../core/auth/auth.service';
 import { HrDirectory } from './hr-directory';
 
 const USERS: UserRecord[] = [
@@ -19,7 +21,7 @@ describe('HrDirectory', () => {
     updateUser.mockReset().mockImplementation((id: number, request: Omit<UserRecord, 'id' | 'createdAt' | 'updatedAt'>) => of({ ...USERS.find((user) => user.id === id)!, ...request }));
     await TestBed.configureTestingModule({
       imports: [HrDirectory],
-      providers: [provideZonelessChangeDetection(), { provide: UserApi, useValue: { getUsers, updateUser } }],
+      providers: [provideZonelessChangeDetection(), { provide: UserApi, useValue: { getUsers, updateUser } }, { provide: RoleApi, useValue: { getRoles: () => of([]) } }, { provide: AuthService, useValue: { hasAnyRole: () => false } }],
     }).compileComponents();
   });
 

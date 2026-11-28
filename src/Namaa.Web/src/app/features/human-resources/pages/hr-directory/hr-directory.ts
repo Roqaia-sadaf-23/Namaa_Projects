@@ -6,6 +6,9 @@ import { LanguageService } from '../../../../core/i18n/language.service';
 import { TranslationKey } from '../../../../core/i18n/translations';
 import { UpdateUserRequest, UserRecord } from '../../../../core/models/user.model';
 import { UserApi } from '../../../../core/services/user-api';
+import { RoleApi } from '../../../../core/services/role-api';
+import { RoleRecord } from '../../../../core/models/role.model';
+import { AuthService } from '../../../../core/auth/auth.service';
 
 @Component({
   selector: 'app-hr-directory', standalone: true, imports: [ReactiveFormsModule], templateUrl: './hr-directory.html',
@@ -14,9 +17,12 @@ import { UserApi } from '../../../../core/services/user-api';
 export class HrDirectory {
   protected readonly language = inject(LanguageService);
   private readonly api = inject(UserApi);
+  private readonly roleApi = inject(RoleApi);
+  private readonly auth = inject(AuthService);
   private readonly fb = inject(FormBuilder);
   private readonly destroyRef = inject(DestroyRef);
   readonly users = signal<UserRecord[]>([]);
+  readonly roles = signal<RoleRecord[]>([]);
   readonly loading = signal(true);
   readonly failed = signal(false);
   readonly forbidden = signal(false);
@@ -26,6 +32,8 @@ export class HrDirectory {
   readonly editingUser = signal<UserRecord | null>(null);
   readonly saveSuccess = signal(false);
   readonly saveError = signal<TranslationKey | null>(null);
+  readonly canManageRoles = computed(() => this.auth.hasAnyRole(['Administrator']));
+  private readonly roleNames = computed(() => new Map(this.roles().map((role) => [role.id, role.name])));
 
   readonly activeCount = computed(() => this.users().filter((user) => user.isActive).length);
   readonly inactiveCount = computed(() => this.users().length - this.activeCount());
@@ -43,12 +51,17 @@ export class HrDirectory {
     fullName: this.fb.nonNullable.control('', [Validators.required, Validators.maxLength(200)]),
     email: this.fb.nonNullable.control('', [Validators.email, Validators.maxLength(254)]),
     phoneNumber: this.fb.nonNullable.control('', [Validators.maxLength(30)]),
-    roleId: this.fb.nonNullable.control({ value: 0, disabled: true }),
+    roleId: this.fb.nonNullable.control(0, [Validators.min(1)]),
     isActive: this.fb.nonNullable.control(true),
     rowVersion: this.fb.nonNullable.control({ value: '', disabled: true }),
   }, { validators: (group) => group.get('email')?.value?.trim() || group.get('phoneNumber')?.value?.trim() ? null : { contactRequired: true } });
 
-  constructor() { this.load(); }
+  constructor() {
+    this.load();
+    if (this.canManageRoles()) {
+      this.roleApi.getRoles().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ next: (roles) => this.roles.set(roles), error: () => this.roles.set([]) });
+    }
+  }
   t(key: TranslationKey): string { return this.language.translate(key); }
   load(): void {
     this.loading.set(true); this.failed.set(false); this.forbidden.set(false);
@@ -88,4 +101,5 @@ export class HrDirectory {
   }
   formatDate(value: string): string { return new Intl.DateTimeFormat(this.language.language() === 'ar' ? 'ar-SA' : 'en-US', { dateStyle: 'medium' }).format(new Date(value)); }
   isInvalid(name: 'fullName' | 'email' | 'phoneNumber'): boolean { const control = this.form.controls[name]; return control.invalid && (control.touched || control.dirty); }
+  roleName(roleId: number): string { return this.roleNames().get(roleId) ?? String(roleId); }
 }

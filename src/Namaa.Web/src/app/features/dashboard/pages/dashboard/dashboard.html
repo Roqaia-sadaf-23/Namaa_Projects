@@ -22,6 +22,18 @@
       @if (!forbidden()) { <button class="button button-secondary" type="button" (click)="load()">{{ language.translate('common.retry') }}</button> }
     </section>
   } @else {
+    @if (canViewEmployees() || canViewCrm() || canViewFinance() || canViewProcurement()) {
+      <section class="business-summary-grid" [attr.aria-label]="language.translate('dashboard.businessSummary')">
+        @if (canViewEmployees()) { <article class="business-summary-card"><span>{{ language.translate('dashboard.employees') }}</span><strong>{{ employeeCount() === null ? '—' : formatNumber(employeeCount()!) }}</strong></article> }
+        @if (canViewCrm()) { <article class="business-summary-card"><span>{{ language.translate('dashboard.customers') }}</span><strong>{{ customerCount() === null ? '—' : formatNumber(customerCount()!) }}</strong></article> }
+        @if (canViewFinance()) {
+          <article class="business-summary-card"><span>{{ language.translate('dashboard.invoicedValue') }}</span><strong>{{ invoiceValue() === null ? '—' : formatCurrency(invoiceValue()!) }}</strong></article>
+          <article class="business-summary-card"><span>{{ language.translate('dashboard.expensesValue') }}</span><strong>{{ expensesValue() === null ? '—' : formatCurrency(expensesValue()!) }}</strong></article>
+          <article class="business-summary-card"><span>{{ language.translate('dashboard.receivedPayments') }}</span><strong>{{ receivedPayments() === null ? '—' : formatCurrency(receivedPayments()!) }}</strong></article>
+        }
+        @if (canViewProcurement()) { <article class="business-summary-card"><span>{{ language.translate('dashboard.procurementValue') }}</span><strong>{{ procurementValue() === null ? '—' : formatCurrency(procurementValue()!) }}</strong></article> }
+      </section>
+    }
     <section class="kpi-grid" [attr.aria-label]="language.translate('dashboard.eyebrow')">
       <article class="kpi-card">
         <div class="kpi-icon icon-emerald" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7.5h16v12H4zM8 7.5V5h8v2.5"/></svg></div>
@@ -95,8 +107,8 @@
       <div class="section-heading"><div><h2>{{ language.translate('dashboard.modules') }}</h2><p>{{ language.translate('dashboard.modulesCaption') }}</p></div></div>
       <div class="module-grid">
         @if (canViewProjects()) { <a class="module-card" routerLink="/projects"><span class="module-icon"><svg viewBox="0 0 24 24"><path d="M3 7.5h18v12H3zM8 7.5V5h8v2.5"/></svg></span><span><strong>{{ language.translate('nav.projects') }}</strong><small>{{ language.translate('dashboard.moduleProjects') }}</small></span><span class="module-arrow" aria-hidden="true">›</span></a> }
-        <article class="module-card module-planned"><span class="module-icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m2-9a3 3 0 1 0 0-6m1 9a5 5 0 0 1 3 4v2"/></svg></span><span><strong>{{ language.translate('nav.crm') }}</strong><small>{{ language.translate('dashboard.moduleCrm') }}</small></span><span class="module-tag">{{ language.translate('nav.comingSoon') }}</span></article>
-        <article class="module-card module-planned"><span class="module-icon"><svg viewBox="0 0 24 24"><path d="M3 10h18M5 10v8m4-8v8m6-8v8m4-8v8M3 21h18M12 3l9 4H3l9-4Z"/></svg></span><span><strong>{{ language.translate('nav.finance') }}</strong><small>{{ language.translate('dashboard.moduleFinance') }}</small></span><span class="module-tag">{{ language.translate('nav.comingSoon') }}</span></article>
+        @if (canViewCrm()) { <a class="module-card" routerLink="/crm"><span class="module-icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m2-9a3 3 0 1 0 0-6m1 9a5 5 0 0 1 3 4v2"/></svg></span><span><strong>{{ language.translate('nav.crm') }}</strong><small>{{ language.translate('dashboard.moduleCrm') }}</small></span><span class="module-arrow" aria-hidden="true">›</span></a> }
+        @if (canViewFinance()) { <a class="module-card" routerLink="/finance"><span class="module-icon"><svg viewBox="0 0 24 24"><path d="M3 10h18M5 10v8m4-8v8m6-8v8m4-8v8M3 21h18M12 3l9 4H3l9-4Z"/></svg></span><span><strong>{{ language.translate('nav.finance') }}</strong><small>{{ language.translate('dashboard.moduleFinance') }}</small></span><span class="module-arrow" aria-hidden="true">›</span></a> }
         @if (canViewHr()) { <a class="module-card" routerLink="/hr"><span class="module-icon"><svg viewBox="0 0 24 24"><path d="M8 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm8 1a3 3 0 1 0 0-6m-8 8c-4 0-6 2-6 5v2h12v-2c0-3-2-5-6-5Zm8 1c3 0 5 1.5 5 4v2h-4"/></svg></span><span><strong>{{ language.translate('nav.hr') }}</strong><small>{{ language.translate('dashboard.moduleHr') }}</small></span><span class="module-arrow" aria-hidden="true">›</span></a> }
         <article class="module-card module-planned"><span class="module-icon"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 2-1.6L20.5 8H6"/></svg></span><span><strong>{{ language.translate('nav.procurement') }}</strong><small>{{ language.translate('dashboard.moduleProcurement') }}</small></span><span class="module-tag">{{ language.translate('nav.comingSoon') }}</span></article>
       </div>

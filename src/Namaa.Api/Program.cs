@@ -34,29 +34,31 @@ try
     builder.Services.AddControllers(options =>
         options.Conventions.Add(new BusinessModuleAuthorizationConvention()));
     builder.Services.AddEndpointsApiExplorer();
-    builder.Services.AddSwaggerGen(options =>
-    {
-        options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
-        {
-            Name = "Authorization",
-            Type = SecuritySchemeType.Http,
-            Scheme = "bearer",
-            BearerFormat = "JWT",
-            In = ParameterLocation.Header,
-            Description = "Enter a JWT bearer token."
-        });
-        options.AddSecurityRequirement(new OpenApiSecurityRequirement
-        {
-            [new OpenApiSecurityScheme
-            {
-                Reference = new OpenApiReference
-                {
-                    Type = ReferenceType.SecurityScheme,
-                    Id = "Bearer"
-                }
-            }] = Array.Empty<string>()
-        });
-    });
+    builder.Services.AddSwaggerGen(
+      //  options =>
+    //{
+    //    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    //    {
+    //        Name = "Authorization",
+    //        Type = SecuritySchemeType.Http,
+    //        Scheme = "bearer",
+    //        BearerFormat = "JWT",
+    //        In = ParameterLocation.Header,
+    //        Description = "Enter a JWT bearer token."
+    //    });
+    //    options.AddSecurityRequirement(new OpenApiSecurityRequirement
+    //    {
+    //        [new OpenApiSecurityScheme
+    //        {
+    //            Reference = new OpenApiReference
+    //            {
+    //                Type = ReferenceType.SecurityScheme,
+    //                Id = "Bearer"
+    //            }
+    //        }] = Array.Empty<string>()
+    //    }); }
+   
+);
     builder.Services.AddProblemDetails();
     builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
     builder.Services.AddNamaaAuthorization();

@@ -28,7 +28,7 @@
           @for (user of filteredUsers(); track user.id) {
             <tr [class.row-selected]="editingUser()?.id === user.id">
               <td><div class="user-cell"><span class="user-avatar" aria-hidden="true">{{ user.fullName.slice(0,1) }}</span><strong>{{ user.fullName }}</strong></div></td>
-              <td>{{ user.email || '—' }}</td><td>{{ user.phoneNumber || '—' }}</td><td><span class="role-chip">{{ user.roleId }}</span></td><td>{{ formatDate(user.createdAt) }}</td>
+              <td>{{ user.email || '—' }}</td><td>{{ user.phoneNumber || '—' }}</td><td><span class="role-chip">{{ roleName(user.roleId) }}</span></td><td>{{ formatDate(user.createdAt) }}</td>
               <td><span class="status-badge" [class]="user.isActive ? 'status-badge status-positive' : 'status-badge status-neutral'">{{ language.translate(user.isActive ? 'common.active' : 'common.inactive') }}</span></td>
               <td><button class="button button-secondary edit-button" type="button" (click)="beginEdit(user)">{{ language.translate('common.edit') }}</button></td>
             </tr>
@@ -47,7 +47,7 @@
             <label class="form-field"><span>{{ language.translate('hr.name') }}</span><input class="field-control" formControlName="fullName" [attr.aria-invalid]="isInvalid('fullName')" />@if (isInvalid('fullName')) { <small class="form-error">{{ language.translate('hr.nameRequired') }}</small> }</label>
             <label class="form-field"><span>{{ language.translate('hr.email') }}</span><input class="field-control" type="email" formControlName="email" [attr.aria-invalid]="isInvalid('email')" />@if (isInvalid('email') && form.controls.email.hasError('email')) { <small class="form-error">{{ language.translate('hr.emailInvalid') }}</small> }</label>
             <label class="form-field"><span>{{ language.translate('hr.phone') }}</span><input class="field-control" type="tel" formControlName="phoneNumber" [attr.aria-invalid]="isInvalid('phoneNumber')" /></label>
-            <label class="form-field"><span>{{ language.translate('hr.roleId') }}</span><input class="field-control" formControlName="roleId" /></label>
+            <label class="form-field"><span>{{ language.translate('hr.roleId') }}</span>@if (canManageRoles() && roles().length) { <select class="field-control" formControlName="roleId">@for (role of roles(); track role.id) { <option [ngValue]="role.id">{{ role.name }}</option> }</select> } @else { <input class="field-control" formControlName="roleId" readonly /> }</label>
           </div>
           @if (form.hasError('contactRequired') && (form.touched || form.dirty)) { <p class="form-error" role="alert">{{ language.translate('hr.contactRequired') }}</p> }
           <label class="active-toggle"><input type="checkbox" formControlName="isActive" /><span>{{ language.translate('hr.status') }}</span><strong>{{ language.translate(form.controls.isActive.value ? 'common.active' : 'common.inactive') }}</strong></label>
