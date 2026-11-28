@@ -7,7 +7,7 @@ import { TranslationKey } from '../../../../core/i18n/translations';
 import { UpdateUserRequest, UserRecord } from '../../../../core/models/user.model';
 import { UserApi } from '../../../../core/services/user-api';
 import { RoleApi } from '../../../../core/services/role-api';
-import { RoleRecord } from '../../../../core/models/role.model';
+import { RoleRecord, SaveRoleRequest } from '../../../../core/models/role.model';
 import { AuthService } from '../../../../core/auth/auth.service';
 
 @Component({
@@ -33,6 +33,11 @@ export class HrDirectory {
   readonly saveSuccess = signal(false);
   readonly saveError = signal<TranslationKey | null>(null);
   readonly canManageRoles = computed(() => this.auth.hasAnyRole(['Administrator']));
+  readonly editingRole = signal<RoleRecord | null>(null);
+  readonly roleEditorOpen = signal(false);
+  readonly roleSaving = signal(false);
+  readonly roleSaveSuccess = signal(false);
+  readonly roleSaveError = signal<TranslationKey | null>(null);
   private readonly roleNames = computed(() => new Map(this.roles().map((role) => [role.id, role.name])));
 
   readonly activeCount = computed(() => this.users().filter((user) => user.isActive).length);
@@ -55,6 +60,10 @@ export class HrDirectory {
     isActive: this.fb.nonNullable.control(true),
     rowVersion: this.fb.nonNullable.control({ value: '', disabled: true }),
   }, { validators: (group) => group.get('email')?.value?.trim() || group.get('phoneNumber')?.value?.trim() ? null : { contactRequired: true } });
+  readonly roleForm = this.fb.group({
+    name: this.fb.nonNullable.control('', [Validators.required, Validators.maxLength(30)]),
+    description: this.fb.nonNullable.control('', [Validators.maxLength(250)]),
+  });
 
   constructor() {
     this.load();
@@ -104,4 +113,41 @@ export class HrDirectory {
   formatDate(value: string): string { return new Intl.DateTimeFormat(this.language.language() === 'ar' ? 'ar-SA' : 'en-US', { dateStyle: 'medium' }).format(new Date(value)); }
   isInvalid(name: 'fullName' | 'email' | 'phoneNumber'): boolean { const control = this.form.controls[name]; return control.invalid && (control.touched || control.dirty); }
   roleName(roleId: number): string { return this.roleNames().get(roleId) ?? String(roleId); }
+  beginCreateRole(): void {
+    this.roleEditorOpen.set(true);
+    this.editingRole.set(null); this.roleSaveError.set(null); this.roleSaveSuccess.set(false);
+    this.roleForm.reset({ name: '', description: '' });
+  }
+  beginEditRole(role: RoleRecord): void {
+    this.roleEditorOpen.set(true);
+    this.editingRole.set(role); this.roleSaveError.set(null); this.roleSaveSuccess.set(false);
+    this.roleForm.reset({ name: role.name, description: role.description ?? '' });
+  }
+  cancelRoleEdit(): void {
+    this.roleEditorOpen.set(false);
+    this.editingRole.set(null); this.roleSaveError.set(null); this.roleSaveSuccess.set(false);
+    this.roleForm.reset({ name: '', description: '' });
+  }
+  saveRole(): void {
+    if (!this.canManageRoles()) return;
+    if (this.roleForm.invalid) { this.roleForm.markAllAsTouched(); return; }
+    const value = this.roleForm.getRawValue();
+    const request: SaveRoleRequest = { name: value.name.trim(), description: value.description.trim() || null };
+    const role = this.editingRole();
+    this.roleSaving.set(true); this.roleSaveError.set(null); this.roleSaveSuccess.set(false);
+    const save = role ? this.roleApi.updateRole(role.id, request) : this.roleApi.createRole(request);
+    save.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (saved) => {
+        this.roles.update((roles) => roles.some((item) => item.id === saved.id)
+          ? roles.map((item) => item.id === saved.id ? saved : item)
+          : [...roles, saved]);
+        this.editingRole.set(saved); this.roleEditorOpen.set(true); this.roleSaving.set(false); this.roleSaveSuccess.set(true);
+        this.roleForm.reset({ name: saved.name, description: saved.description ?? '' });
+      },
+      error: (error: HttpErrorResponse) => {
+        this.roleSaveError.set(error.status === 403 ? 'common.forbidden' : 'hr.roleSaveError');
+        this.roleSaving.set(false);
+      },
+    });
+  }
 }

@@ -15,13 +15,17 @@ const USERS: UserRecord[] = [
 describe('HrDirectory', () => {
   const getUsers = vi.fn();
   const updateUser = vi.fn();
+  const createRole = vi.fn();
+  const updateRole = vi.fn();
 
   beforeEach(async () => {
     getUsers.mockReset().mockReturnValue(of(USERS));
     updateUser.mockReset().mockImplementation((id: number, request: Omit<UserRecord, 'id' | 'createdAt' | 'updatedAt'>) => of({ ...USERS.find((user) => user.id === id)!, ...request }));
+    createRole.mockReset().mockReturnValue(of({ id: 4, name: 'Reviewer', description: null }));
+    updateRole.mockReset().mockReturnValue(of({ id: 4, name: 'Project Reviewer', description: 'Reviews project records' }));
     await TestBed.configureTestingModule({
       imports: [HrDirectory],
-      providers: [provideZonelessChangeDetection(), { provide: UserApi, useValue: { getUsers, updateUser } }, { provide: RoleApi, useValue: { getRoles: () => of([]) } }, { provide: AuthService, useValue: { hasAnyRole: () => false } }],
+      providers: [provideZonelessChangeDetection(), { provide: UserApi, useValue: { getUsers, updateUser } }, { provide: RoleApi, useValue: { getRoles: () => of([]), createRole, updateRole } }, { provide: AuthService, useValue: { hasAnyRole: () => false } }],
     }).compileComponents();
   });
 
@@ -49,5 +53,37 @@ describe('HrDirectory', () => {
       isActive: true, rowVersion: 'AQID',
     });
     expect(page.saveSuccess()).toBe(true);
+  });
+
+  it('does not enable role administration for non-administrator users', () => {
+    const fixture = TestBed.createComponent(HrDirectory);
+    fixture.detectChanges();
+    expect(fixture.componentInstance.canManageRoles()).toBe(false);
+    expect(fixture.nativeElement.querySelector('.role-management')).toBeNull();
+  });
+
+  it('creates a role using the verified role contract for administrators', () => {
+    TestBed.overrideProvider(AuthService, { useValue: { hasAnyRole: () => true } });
+    const fixture = TestBed.createComponent(HrDirectory);
+    fixture.detectChanges();
+    const page = fixture.componentInstance;
+    page.beginCreateRole();
+    page.roleForm.setValue({ name: 'Reviewer', description: '' });
+    page.saveRole();
+    expect(createRole).toHaveBeenCalledWith({ name: 'Reviewer', description: null });
+    expect(page.roles()).toContainEqual({ id: 4, name: 'Reviewer', description: null });
+    expect(page.roleSaveSuccess()).toBe(true);
+  });
+
+  it('updates a role using the verified role contract for administrators', () => {
+    TestBed.overrideProvider(AuthService, { useValue: { hasAnyRole: () => true } });
+    const fixture = TestBed.createComponent(HrDirectory);
+    fixture.detectChanges();
+    const page = fixture.componentInstance;
+    page.beginEditRole({ id: 4, name: 'Reviewer', description: null });
+    page.roleForm.setValue({ name: 'Project Reviewer', description: 'Reviews project records' });
+    page.saveRole();
+    expect(updateRole).toHaveBeenCalledWith(4, { name: 'Project Reviewer', description: 'Reviews project records' });
+    expect(page.roles()).toContainEqual({ id: 4, name: 'Project Reviewer', description: 'Reviews project records' });
   });
 });

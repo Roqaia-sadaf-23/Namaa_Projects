@@ -3,6 +3,7 @@ export interface QuotationRecord { id: number; customerId: number; quotationNumb
 export interface CreateQuotationRequest { customerId: number; quotationNumber: string; title: string; issueDate: string; validUntil: string | null; notes: string | null; terms: string | null; }
 export interface UpdateQuotationRequest { title: string; issueDate: string; validUntil: string | null; notes: string | null; terms: string | null; rowVersion: string; }
 export interface AddQuotationItemRequest { description: string; quantity: number; unitPrice: number; discountAmount: number; taxAmount: number; serviceId: number | null; rowVersion: string; }
+export interface AddQuotationPaymentTermRequest { percentage: number | null; amount: number | null; description: string | null; dueAfterDays: number | null; dueDate: string | null; rowVersion: string; }
 export interface ServiceRecord { id: number; name: string; category: string | null; description: string | null; defaultPrice: number; isActive: boolean; createdAt: string; updatedAt: string | null; rowVersion: string; }
 export interface CreateServiceRequest { name: string; defaultPrice: number; category: string | null; description: string | null; }
 export interface UpdateServiceRequest extends CreateServiceRequest { rowVersion: string; }

@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { CreateProjectStageRequest, CreateProjectTaskRequest, ProjectCorrespondenceRecord, ProjectCorrespondenceRequest, ProjectFileRecord, ProjectMemberRecord, ProjectStageRecord, ProjectStatusHistoryRecord, ProjectTaskRecord, UpdateProjectStageRequest, UpdateProjectTaskRequest } from '../models/project-workspace.model';
+import { CreateProjectStageRequest, CreateProjectTaskRequest, ProjectCorrespondenceRecord, ProjectCorrespondenceRequest, ProjectFileRecord, ProjectMemberRecord, ProjectStageRecord, ProjectStatusHistoryRecord, ProjectTaskRecord, UpdateProjectFileRequest, UpdateProjectStageRequest, UpdateProjectTaskRequest } from '../models/project-workspace.model';
 @Injectable({ providedIn: 'root' })
 export class ProjectWorkspaceApi {
   private readonly http = inject(HttpClient);
@@ -21,4 +21,5 @@ export class ProjectWorkspaceApi {
   getFiles(projectId: number): Observable<ProjectFileRecord[]> { return this.http.get<ProjectFileRecord[]>(`/api/projects/${projectId}/files`); }
   uploadFile(projectId: number, file: File, description: string): Observable<ProjectFileRecord> { const form = new FormData(); form.append('File', file, file.name); if (description.trim()) form.append('Description', description.trim()); return this.http.post<ProjectFileRecord>(`/api/projects/${projectId}/files/upload`, form); }
   downloadFile(projectId: number, id: number): Observable<Blob> { return this.http.get(`/api/projects/${projectId}/files/${id}/download`, { responseType: 'blob' }); }
+  updateFile(projectId: number, id: number, request: UpdateProjectFileRequest): Observable<ProjectFileRecord> { return this.http.put<ProjectFileRecord>(`/api/projects/${projectId}/files/${id}`, request); }
 }

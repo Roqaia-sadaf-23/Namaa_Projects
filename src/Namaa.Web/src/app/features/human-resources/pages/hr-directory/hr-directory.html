@@ -56,5 +56,28 @@
       </section>
     }
     <p class="hr-capability-note">{{ language.translate('hr.accessNote') }}</p>
+
+    @if (canManageRoles()) {
+      <section class="surface-card role-management" aria-labelledby="role-management-title">
+        <div class="directory-heading"><div><h2 id="role-management-title">{{ language.translate('hr.roles') }}</h2><p>{{ language.translate('hr.rolesHint') }}</p></div><button class="button button-primary" type="button" (click)="beginCreateRole()">{{ language.translate('hr.createRole') }}</button></div>
+        <div class="role-list" role="list">
+          @for (role of roles(); track role.id) {
+            <article class="role-row" role="listitem"><div><strong>{{ role.name }}</strong><p>{{ role.description || language.translate('hr.noRoleDescription') }}</p></div><button class="button button-secondary edit-button" type="button" (click)="beginEditRole(role)">{{ language.translate('common.edit') }}</button></article>
+          } @empty { <div class="empty-state">{{ language.translate('hr.noRoles') }}</div> }
+        </div>
+        @if (roleEditorOpen()) {
+          <form class="role-editor" [formGroup]="roleForm" (ngSubmit)="saveRole()" novalidate>
+            <h3>{{ language.translate(editingRole() ? 'hr.editRole' : 'hr.createRole') }}</h3>
+            @if (roleSaveSuccess()) { <div class="notice notice-success" role="status">{{ language.translate('hr.roleSaved') }}</div> }
+            @if (roleSaveError(); as errorKey) { <div class="notice notice-error" role="alert">{{ language.translate(errorKey) }}</div> }
+            <div class="form-grid">
+              <label class="form-field"><span>{{ language.translate('hr.roleName') }}</span><input class="field-control" formControlName="name" maxlength="30" [attr.aria-invalid]="roleForm.controls.name.invalid && (roleForm.controls.name.touched || roleForm.controls.name.dirty)" />@if (roleForm.controls.name.invalid && (roleForm.controls.name.touched || roleForm.controls.name.dirty)) { <small class="form-error">{{ language.translate('hr.roleNameRequired') }}</small> }</label>
+              <label class="form-field"><span>{{ language.translate('common.description') }}</span><input class="field-control" formControlName="description" maxlength="250" /></label>
+            </div>
+            <div class="form-actions"><button class="button button-secondary" type="button" (click)="cancelRoleEdit()">{{ language.translate('common.cancel') }}</button><button class="button button-primary" type="submit" [disabled]="roleSaving()">{{ language.translate(roleSaving() ? 'common.saving' : 'common.save') }}</button></div>
+          </form>
+        }
+      </section>
+    }
   }
 </div>
