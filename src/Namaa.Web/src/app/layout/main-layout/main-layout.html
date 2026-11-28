@@ -1,21 +1,13 @@
-<div class="app-layout" dir="rtl">
-  <aside class="sidebar">
-    <h2>نماء Projects</h2>
-
-    <nav aria-label="القائمة الرئيسية">
-      <a routerLink="/dashboard" routerLinkActive="active"> لوحة التحكم </a>
-
-      <a routerLink="/projects" routerLinkActive="active"> إدارة المشاريع </a>
-    </nav>
-  </aside>
-
-  <main class="main-content">
-    <header class="topbar">
-      <h3>نظام نماء لإدارة الأعمال</h3>
-    </header>
-
-    <section class="page-content">
-      <router-outlet />
-    </section>
-  </main>
+<div class="app-shell" [class.sidebar-collapsed]="sidebarCollapsed()" [class.mobile-open]="mobileSidebarOpen()">
+  <div class="sidebar-region">
+    <app-sidebar [collapsed]="sidebarCollapsed()" [mobileOpen]="mobileSidebarOpen()" (close)="closeMobileSidebar()" />
+  </div>
+  @if (isMobile() && mobileSidebarOpen()) {
+    <button class="sidebar-backdrop" type="button" [attr.aria-label]="language.translate('header.close')" (click)="closeMobileSidebar()"></button>
+  }
+  <div class="workspace">
+    <app-header [collapsed]="sidebarCollapsed()" [mobileOpen]="mobileSidebarOpen()" [isMobile]="isMobile()" (toggleMenu)="toggleSidebar()" />
+    <main id="main-content" class="page-content" tabindex="-1"><router-outlet /></main>
+    <footer class="workspace-footer"><span>{{ language.translate('app.name') }}</span><span>{{ language.translate('app.subtitle') }}</span></footer>
+  </div>
 </div>

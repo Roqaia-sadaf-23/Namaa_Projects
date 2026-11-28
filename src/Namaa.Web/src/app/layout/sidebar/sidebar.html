@@ -1,0 +1,28 @@
+<aside id="app-sidebar" class="sidebar" [class.is-collapsed]="collapsed()" [class.is-mobile-open]="mobileOpen()">
+  <div class="brand-row">
+    <a class="brand" routerLink="/dashboard" (click)="close.emit()" [attr.aria-label]="language.translate('app.name')">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 42 42"><path d="M21 35V17"/><path d="M21 22c-7 0-11-4-11-11 7 0 11 4 11 11Z"/><path d="M21 28c0-8 4-13 12-14 0 8-4 13-12 14Z"/><path d="M14 35h14"/></svg>
+      </span>
+      <span class="brand-copy"><strong>{{ language.translate('app.name') }}</strong><small>{{ language.translate('app.subtitle') }}</small></span>
+    </a>
+    <button class="mobile-close" type="button" [attr.aria-label]="language.translate('header.close')" (click)="close.emit()">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <p class="nav-caption">{{ language.translate('nav.moduleGroup') }}</p>
+  <nav [attr.aria-label]="language.translate('nav.label')"><ul class="navigation-list">
+    @for (item of navigation; track item.path) {
+      <li>
+        @if (item.enabled) {
+          <a class="navigation-link" [routerLink]="item.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" [attr.title]="collapsed() ? language.translate(item.key) : null" (click)="close.emit()">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="item.icon"/></svg><span class="navigation-label">{{ language.translate(item.key) }}</span>
+          </a>
+        } @else {
+          <span class="navigation-link is-planned" [attr.title]="language.translate('nav.comingSoon')"><svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="item.icon"/></svg><span class="navigation-label">{{ language.translate(item.key) }}</span><span class="planned-label">{{ language.translate('nav.comingSoon') }}</span></span>
+        }
+      </li>
+    }
+  </ul></nav>
+  <div class="sidebar-footer"><span class="footer-mark" aria-hidden="true">N</span><span class="footer-copy">{{ language.translate('app.subtitle') }}</span></div>
+</aside>

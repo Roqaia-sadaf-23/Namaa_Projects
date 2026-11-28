@@ -1,49 +1,77 @@
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
+import { LanguageService } from '../../../../core/i18n/language.service';
+import { Project, ProjectStatus } from '../../../../core/models/project.model';
+import { ProjectApi } from '../../../../core/services/project-api';
+import { NotificationApi } from '../../../../core/services/notification-api';
+import { NotificationRecord } from '../../../../core/models/notification.model';
+import { TranslationKey } from '../../../../core/i18n/translations';
 
-interface Project {
-  id: number;
-  name: string;
-  client: string;
-  status: 'Active' | 'Planning' | 'Completed';
-}
+const STATUS_KEYS: Record<ProjectStatus, TranslationKey> = {
+  0: 'project.status.0', 1: 'project.status.1', 2: 'project.status.2', 3: 'project.status.3', 4: 'project.status.4',
+};
 
 @Component({
-  selector: 'app-dashboard',
-  imports: [RouterLink],
-  templateUrl: './dashboard.html',
-  styleUrl: './dashboard.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: 'app-dashboard', standalone: true, imports: [RouterLink], templateUrl: './dashboard.html',
+  styleUrl: './dashboard.scss', changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Dashboard {
-  readonly projects = signal<Project[]>([
-    {
-      id: 1,
-      name: 'تطوير موقع إلكتروني',
-      client: 'شركة الأفق',
-      status: 'Active',
-    },
-    {
-      id: 2,
-      name: 'تطبيق إدارة المهام',
-      client: 'مؤسسة البناء',
-      status: 'Planning',
-    },
-    {
-      id: 3,
-      name: 'نظام إدارة المخزون',
-      client: 'شركة التقنية',
-      status: 'Completed',
-    },
-  ]);
+  protected readonly language = inject(LanguageService);
+  private readonly api = inject(ProjectApi);
+  private readonly notificationApi = inject(NotificationApi);
+  private readonly destroyRef = inject(DestroyRef);
+  readonly projects = signal<Project[]>([]);
+  readonly loading = signal(true);
+  readonly failed = signal(false);
+  readonly notifications = signal<NotificationRecord[]>([]);
+  readonly notificationsLoading = signal(true);
+  readonly notificationsFailed = signal(false);
+  readonly total = computed(() => this.projects().length);
+  readonly active = computed(() => this.projects().filter((project) => project.status === 1).length);
+  readonly completed = computed(() => this.projects().filter((project) => project.status === 3).length);
+  readonly delayed = computed(() => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return this.projects().filter((project) => project.endDate && project.status !== 3 && project.status !== 4 && new Date(project.endDate) < today).length;
+  });
+  readonly totalBudget = computed(() => this.projects().reduce((sum, project) => sum + project.budgetAmount, 0));
+  readonly averageProgress = computed(() => this.total() ? this.projects().reduce((sum, project) => sum + project.progressPercentage, 0) / this.total() : 0);
+  readonly recentProjects = computed(() => [...this.projects()].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)).slice(0, 5));
+  readonly statusDistribution = computed(() => ([0, 1, 2, 3, 4] as const).map((status) => {
+    const count = this.projects().filter((project) => project.status === status).length;
+    return { status, count, percent: this.total() ? Math.round(count / this.total() * 100) : 0 };
+  }));
+  private readonly locale = computed(() => this.language.language() === 'ar' ? 'ar-SA' : 'en-US');
 
-  readonly totalProjects = computed(() => this.projects().length);
-
-  readonly activeProjects = computed(
-    () => this.projects().filter((project) => project.status === 'Active').length,
-  );
-
-  readonly completedProjects = computed(
-    () => this.projects().filter((project) => project.status === 'Completed').length,
-  );
+  constructor() { this.load(); this.loadNotifications(); }
+  refresh(): void { this.load(); this.loadNotifications(); }
+  load(): void {
+    this.loading.set(true);
+    this.failed.set(false);
+    this.api.getProjects().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (projects) => { this.projects.set(projects); this.loading.set(false); },
+      error: () => { this.failed.set(true); this.loading.set(false); },
+    });
+  }
+  loadNotifications(): void {
+    this.notificationsLoading.set(true);
+    this.notificationsFailed.set(false);
+    this.notificationApi.getUnread().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (notifications) => { this.notifications.set(notifications); this.notificationsLoading.set(false); },
+      error: () => { this.notificationsFailed.set(true); this.notificationsLoading.set(false); },
+    });
+  }
+  t(key: TranslationKey): string { return this.language.translate(key); }
+  statusLabel(status: ProjectStatus): string { return this.t(STATUS_KEYS[status] ?? 'project.status.unknown'); }
+  statusClass(status: ProjectStatus): string {
+    if (status === 1) return 'status-positive';
+    if (status === 2) return 'status-warning';
+    if (status === 4) return 'status-danger';
+    return 'status-neutral';
+  }
+  formatNumber(value: number, digits = 0): string { return new Intl.NumberFormat(this.locale(), { maximumFractionDigits: digits }).format(value); }
+  formatPercent(value: number): string { return new Intl.NumberFormat(this.locale(), { style: 'percent', maximumFractionDigits: 0 }).format(value / 100); }
+  formatCurrency(value: number): string { return new Intl.NumberFormat(this.locale(), { style: 'currency', currency: 'SAR', maximumFractionDigits: 0 }).format(value); }
+  formatDate(value: string | null): string { return value ? new Intl.DateTimeFormat(this.locale(), { dateStyle: 'medium' }).format(new Date(value)) : '—'; }
 }

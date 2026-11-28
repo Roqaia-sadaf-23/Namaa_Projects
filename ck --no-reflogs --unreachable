@@ -1,0 +1,132 @@
+[33m053befe[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m)[m refs/remotes/origin/main@{Sat Nov 28 08:56:49 2026}: update by push
+[33m053befe[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m)[m refs/heads/main@{Sat Nov 28 08:56:33 2026}: cherry-pick: Remove Namaa frontend
+[33m053befe[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m)[m HEAD@{Sat Nov 28 08:56:33 2026}: cherry-pick: Remove Namaa frontend
+[33m1c0cb0d[m HEAD@{Sat Nov 28 08:56:05 2026}: checkout: moving from main to main
+[33m1c0cb0d[m HEAD@{Sat Nov 28 08:54:36 2026}: checkout: moving from feature/angular-projects-api-list to main
+[33m8c30788[m[33m ([m[1;32mfeature/angular-projects-api-list[m[33m)[m refs/heads/feature/angular-projects-api-list@{Sat Nov 28 08:16:06 2026}: commit: Remove Namaa frontend
+[33m8c30788[m[33m ([m[1;32mfeature/angular-projects-api-list[m[33m)[m HEAD@{Sat Nov 28 08:16:06 2026}: commit: Remove Namaa frontend
+[33m6339a76[m[33m ([m[1;31morigin/feature/angular-projects-api-list[m[33m)[m refs/remotes/origin/feature/angular-projects-api-list@{Sat Nov 28 07:54:36 2026}: update by push
+[33m6339a76[m[33m ([m[1;31morigin/feature/angular-projects-api-list[m[33m)[m refs/heads/feature/angular-projects-api-list@{Sat Nov 28 07:54:23 2026}: commit: feat: add PagedResult record for pagination support
+[33m6339a76[m[33m ([m[1;31morigin/feature/angular-projects-api-list[m[33m)[m HEAD@{Sat Nov 28 07:54:23 2026}: commit: feat: add PagedResult record for pagination support
+[33mb3198ff[m HEAD@{Thu Nov 26 10:12:30 2026}: checkout: moving from main to feature/angular-projects-api-list
+[33m1c0cb0d[m HEAD@{Thu Nov 26 10:12:21 2026}: checkout: moving from feature/angular-projects-api-list to main
+[33mb3198ff[m refs/remotes/origin/feature/angular-projects-api-list@{Thu Nov 26 09:42:07 2026}: update by push
+[33mb3198ff[m refs/heads/feature/angular-projects-api-list@{Thu Nov 26 09:41:59 2026}: commit: Expand authorization, workflows, and persistence
+[33mb3198ff[m HEAD@{Thu Nov 26 09:41:59 2026}: commit: Expand authorization, workflows, and persistence
+[33m07215ae[m refs/remotes/origin/feature/angular-projects-api-list@{Sun Nov 15 02:20:02 2026}: update by push
+[33m07215ae[m refs/heads/feature/angular-projects-api-list@{Sun Nov 15 02:19:52 2026}: commit: feat: add header and sidebar components with responsive design
+[33m07215ae[m HEAD@{Sun Nov 15 02:19:52 2026}: commit: feat: add header and sidebar components with responsive design
+[33m751b245[m refs/remotes/origin/feature/angular-projects-api-list@{Sat Nov 14 17:37:56 2026}: update by push
+[33m751b245[m refs/heads/feature/angular-projects-api-list@{Sat Nov 14 17:37:40 2026}: commit: feat(i18n): implement language service and translations for Arabic and English
+[33m751b245[m HEAD@{Sat Nov 14 17:37:40 2026}: commit: feat(i18n): implement language service and translations for Arabic and English
+[33m7ec9df6[m refs/heads/feature/angular-projects-api-list@{Tue Nov 3 08:49:08 2026}: branch: Created from origin/feature/angular-projects-api-list
+[33m7ec9df6[m HEAD@{Tue Nov 3 08:49:08 2026}: checkout: moving from main to feature/angular-projects-api-list
+[33m1c0cb0d[m refs/remotes/origin/HEAD@{Tue Nov 3 05:06:14 2026}: fetch
+[33m7ec9df6[m refs/remotes/origin/feature/angular-projects-api-list@{Tue Nov 3 05:06:14 2026}: fetch origin: storing head
+[33m1c0cb0d[m refs/remotes/origin/main@{Mon Nov 2 06:14:41 2026}: update by push
+[33m1c0cb0d[m refs/heads/main@{Mon Nov 2 06:14:34 2026}: commit: Enhance dashboard with project statistics and dynamic data rendering
+[33m1c0cb0d[m HEAD@{Mon Nov 2 06:14:34 2026}: commit: Enhance dashboard with project statistics and dynamic data rendering
+[33md41031a[m refs/remotes/origin/main@{Mon Nov 2 02:10:54 2026}: update by push
+[33md41031a[m refs/heads/main@{Mon Nov 2 02:10:46 2026}: commit: Refactor app configuration to include zoneless change detection provider
+[33md41031a[m HEAD@{Mon Nov 2 02:10:46 2026}: commit: Refactor app configuration to include zoneless change detection provider
+[33m13c8e81[m refs/remotes/origin/main@{Sun Nov 1 02:07:08 2026}: update by push
+[33m13c8e81[m refs/heads/main@{Sun Nov 1 02:06:59 2026}: commit: Add main layout with routing, dashboard, and project list components
+[33m13c8e81[m HEAD@{Sun Nov 1 02:06:59 2026}: commit: Add main layout with routing, dashboard, and project list components
+[33m8e87bcf[m refs/remotes/origin/main@{Sun Nov 1 00:49:59 2026}: update by push
+[33m8e87bcf[m refs/heads/main@{Sun Nov 1 00:49:48 2026}: commit: Refactor routing to use component instead of loadComponent for MainLayout
+[33m8e87bcf[m HEAD@{Sun Nov 1 00:49:48 2026}: commit: Refactor routing to use component instead of loadComponent for MainLayout
+[33mf607d2b[m refs/remotes/origin/main@{Thu Oct 29 18:15:17 2026}: update by push
+[33mf607d2b[m refs/heads/main@{Thu Oct 29 18:15:08 2026}: commit: Implement main layout with header, sidebar, and content area
+[33mf607d2b[m HEAD@{Thu Oct 29 18:15:08 2026}: commit: Implement main layout with header, sidebar, and content area
+[33mbb0c58f[m refs/remotes/origin/main@{Thu Oct 29 17:51:21 2026}: update by push
+[33mbb0c58f[m refs/heads/main@{Thu Oct 29 17:51:13 2026}: commit: Add main layout component with HTML and SCSS files
+[33mbb0c58f[m HEAD@{Thu Oct 29 17:51:13 2026}: commit: Add main layout component with HTML and SCSS files
+[33mcdf30a4[m refs/remotes/origin/main@{Thu Oct 29 17:49:39 2026}: update by push
+[33mcdf30a4[m refs/heads/main@{Thu Oct 29 17:49:34 2026}: pull --tags origin main: Merge made by the 'ort' strategy.
+[33mc51fe6b[m refs/remotes/origin/main@{Thu Oct 29 17:49:34 2026}: pull --tags origin main: fast-forward
+[33mcdf30a4[m HEAD@{Thu Oct 29 17:49:34 2026}: pull --tags origin main: Merge made by the 'ort' strategy.
+[33m63293a4[m refs/heads/main@{Thu Oct 29 17:49:28 2026}: commit: Add analytics configuration to Angular CLI settings and chang v 22 to v 20
+[33m63293a4[m HEAD@{Thu Oct 29 17:49:28 2026}: commit: Add analytics configuration to Angular CLI settings and chang v 22 to v 20
+[33mfd7744b[m refs/remotes/origin/main@{Sun Oct 25 04:55:09 2026}: update by push
+[33mfd7744b[m refs/heads/main@{Sun Oct 25 04:54:56 2026}: commit: Refactor to modular, RTL-ready, multi-lang platform
+[33mfd7744b[m HEAD@{Sun Oct 25 04:54:56 2026}: commit: Refactor to modular, RTL-ready, multi-lang platform
+[33m2a10763[m refs/remotes/origin/main@{Sun Oct 25 03:47:35 2026}: update by push
+[33m2a10763[m refs/heads/main@{Sun Oct 25 03:47:27 2026}: commit: Update to Angular 20,
+[33m2a10763[m HEAD@{Sun Oct 25 03:47:27 2026}: commit: Update to Angular 20,
+[33m3e1f8af[m refs/remotes/origin/main@{Sun Oct 18 19:13:38 2026}: update by push
+[33m3e1f8af[m refs/heads/main@{Sun Oct 18 19:13:30 2026}: commit: Initialize Angular project with configs and base structure
+[33m3e1f8af[m HEAD@{Sun Oct 18 19:13:30 2026}: commit: Initialize Angular project with configs and base structure
+[33mdf2b2e6[m refs/remotes/origin/main@{Sun Oct 18 18:00:42 2026}: update by push
+[33mdf2b2e6[m refs/heads/main@{Sun Oct 18 18:00:34 2026}: commit: Improve file upload security, validation, and tests
+[33mdf2b2e6[m HEAD@{Sun Oct 18 18:00:34 2026}: commit: Improve file upload security, validation, and tests
+[33m91cd4df[m refs/remotes/origin/main@{Sun Oct 18 15:38:31 2026}: update by push
+[33m91cd4df[m refs/heads/main@{Sun Oct 18 15:38:23 2026}: commit: Add local file storage flow with API and tests
+[33m91cd4df[m HEAD@{Sun Oct 18 15:38:23 2026}: commit: Add local file storage flow with API and tests
+[33me15ac85[m refs/remotes/origin/main@{Sun Oct 18 14:40:23 2026}: update by push
+[33me15ac85[m refs/heads/main@{Sun Oct 18 14:40:16 2026}: commit: Refactor Program for testability and exception handling
+[33me15ac85[m HEAD@{Sun Oct 18 14:40:16 2026}: commit: Refactor Program for testability and exception handling
+[33m70498eb[m refs/remotes/origin/main@{Sun Oct 18 14:12:13 2026}: update by push
+[33m70498eb[m refs/heads/main@{Sun Oct 18 14:12:07 2026}: commit: Add centralized Serilog logging and business audit trail
+[33m70498eb[m HEAD@{Sun Oct 18 14:12:07 2026}: commit: Add centralized Serilog logging and business audit trail
+[33ma76fbc3[m refs/remotes/origin/main@{Sun Oct 18 10:03:48 2026}: update by push
+[33ma76fbc3[m refs/heads/main@{Sun Oct 18 10:03:40 2026}: commit: Add test project, enforce 8-byte concurrency tokens
+[33ma76fbc3[m HEAD@{Sun Oct 18 10:03:40 2026}: commit: Add test project, enforce 8-byte concurrency tokens
+[33ma3c965a[m refs/remotes/origin/main@{Thu Oct 15 18:48:54 2026}: update by push
+[33ma3c965a[m refs/heads/main@{Thu Oct 15 18:48:47 2026}: commit: Improve UpdateAccountRequest formatting for readability
+[33ma3c965a[m HEAD@{Thu Oct 15 18:48:47 2026}: commit: Improve UpdateAccountRequest formatting for readability
+[33mb6a3152[m refs/remotes/origin/main@{Thu Oct 15 18:46:15 2026}: update by push
+[33mb6a3152[m refs/heads/main@{Thu Oct 15 18:46:07 2026}: commit: Add optimistic concurrency control to API entities
+[33mb6a3152[m HEAD@{Thu Oct 15 18:46:07 2026}: commit: Add optimistic concurrency control to API entities
+[33m4775948[m refs/remotes/origin/main@{Thu Oct 15 18:34:18 2026}: update by push
+[33m4775948[m refs/heads/main@{Thu Oct 15 18:34:11 2026}: commit: Add ConcurrencyRequest record to workflows contracts
+[33m4775948[m HEAD@{Thu Oct 15 18:34:11 2026}: commit: Add ConcurrencyRequest record to workflows contracts
+[33m3259ba7[m refs/remotes/origin/main@{Thu Oct 15 18:34:08 2026}: update by push
+[33m3259ba7[m refs/heads/main@{Thu Oct 15 18:33:52 2026}: commit: Add optimistic concurrency control to commands and DTOs
+[33m3259ba7[m HEAD@{Thu Oct 15 18:33:52 2026}: commit: Add optimistic concurrency control to commands and DTOs
+[33m453d51c[m refs/remotes/origin/main@{Thu Oct 15 18:09:13 2026}: update by push
+[33m453d51c[m refs/heads/main@{Thu Oct 15 18:09:05 2026}: commit: Migrate to authenticated user for actor identity
+[33m453d51c[m HEAD@{Thu Oct 15 18:09:05 2026}: commit: Migrate to authenticated user for actor identity
+[33m7721bd4[m refs/remotes/origin/main@{Thu Oct 15 17:37:15 2026}: update by push
+[33m7721bd4[m refs/heads/main@{Thu Oct 15 17:37:08 2026}: commit: Add BusinessWorkflowsController & audit log query
+[33m7721bd4[m HEAD@{Thu Oct 15 17:37:08 2026}: commit: Add BusinessWorkflowsController & audit log query
+[33me95388c[m refs/remotes/origin/main@{Thu Oct 15 16:18:38 2026}: update by push
+[33me95388c[m refs/heads/main@{Thu Oct 15 16:18:30 2026}: commit: Add CRUD endpoints & repos for core business entities
+[33me95388c[m HEAD@{Thu Oct 15 16:18:30 2026}: commit: Add CRUD endpoints & repos for core business entities
+[33m4b8ef0a[m refs/remotes/origin/main@{Thu Oct 15 15:20:10 2026}: update by push
+[33m4b8ef0a[m refs/heads/main@{Thu Oct 15 15:19:59 2026}: commit: Add Project Member management feature and docs
+[33m4b8ef0a[m HEAD@{Thu Oct 15 15:19:59 2026}: commit: Add Project Member management feature and docs
+[33m07c8dba[m refs/remotes/origin/main@{Tue Oct 13 14:57:20 2026}: update by push
+[33m07c8dba[m refs/heads/main@{Tue Oct 13 14:57:12 2026}: commit: Add Project Files feature with CRUD API and MediatR support
+[33m07c8dba[m HEAD@{Tue Oct 13 14:57:12 2026}: commit: Add Project Files feature with CRUD API and MediatR support
+[33mfa2a9e3[m refs/remotes/origin/main@{Tue Oct 13 14:45:36 2026}: update by push
+[33mfa2a9e3[m refs/heads/main@{Tue Oct 13 14:45:29 2026}: commit: Add CRUD API for project tasks with validation & DI updates
+[33mfa2a9e3[m HEAD@{Tue Oct 13 14:45:29 2026}: commit: Add CRUD API for project tasks with validation & DI updates
+[33m1c83e95[m refs/remotes/origin/main@{Sun Oct 11 17:00:58 2026}: update by push
+[33m1c83e95[m refs/heads/main@{Sun Oct 11 17:00:51 2026}: commit: Add CRUD for Project Stages with CQRS and DI support
+[33m1c83e95[m HEAD@{Sun Oct 11 17:00:51 2026}: commit: Add CRUD for Project Stages with CQRS and DI support
+[33mb2a3afe[m refs/remotes/origin/main@{Sun Oct 11 16:28:43 2026}: update by push
+[33mb2a3afe[m refs/heads/main@{Sun Oct 11 16:28:34 2026}: commit: Add complete CRUD API for managing projects
+[33mb2a3afe[m HEAD@{Sun Oct 11 16:28:34 2026}: commit: Add complete CRUD API for managing projects
+[33m69c57ec[m refs/remotes/origin/main@{Sun Oct 11 16:10:42 2026}: update by push
+[33m69c57ec[m refs/heads/main@{Sun Oct 11 16:10:35 2026}: commit: Refactor queries to use Result wrapper for consistency
+[33m69c57ec[m HEAD@{Sun Oct 11 16:10:35 2026}: commit: Refactor queries to use Result wrapper for consistency
+[33m5d19e38[m refs/remotes/origin/main@{Sun Oct 11 15:59:45 2026}: update by push
+[33m5d19e38[m refs/heads/main@{Sun Oct 11 15:59:36 2026}: commit: Refactor: move handlers/validators to separate files
+[33m5d19e38[m HEAD@{Sun Oct 11 15:59:36 2026}: commit: Refactor: move handlers/validators to separate files
+[33m9ddf75c[m refs/remotes/origin/main@{Sun Oct 11 06:30:49 2026}: update by push
+[33m9ddf75c[m refs/heads/main@{Sun Oct 11 06:30:41 2026}: commit: Add complete customer CRUD API and refactor data layer
+[33m9ddf75c[m HEAD@{Sun Oct 11 06:30:41 2026}: commit: Add complete customer CRUD API and refactor data layer
+[33m9b70a07[m refs/remotes/origin/main@{Fri Oct 2 05:53:39 2026}: update by push
+[33m9b70a07[m refs/heads/main@{Fri Oct 2 05:53:32 2026}: commit: Enable Swagger UI and set as default launch page
+[33m9b70a07[m HEAD@{Fri Oct 2 05:53:32 2026}: commit: Enable Swagger UI and set as default launch page
+[33m7c9de38[m refs/remotes/origin/main@{Wed Sep 30 23:07:04 2026}: update by push
+[33m7c9de38[m refs/heads/main@{Wed Sep 30 23:06:53 2026}: commit: first commit
+[33m7c9de38[m HEAD@{Wed Sep 30 23:06:53 2026}: commit: first commit
+[33m04777fd[m refs/remotes/origin/main@{Wed Sep 30 18:40:45 2026}: update by push
+[33m04777fd[m refs/heads/main@{Wed Sep 30 18:40:32 2026}: commit: Add Namaa backend project
+[33m04777fd[m HEAD@{Wed Sep 30 18:40:32 2026}: commit: Add Namaa backend project
+[33mc5a791d[m refs/remotes/origin/main@{Wed Sep 30 11:01:00 2026}: update by push
+[33mc5a791d[m refs/heads/main@{Wed Sep 30 11:00:54 2026}: Branch: renamed refs/heads/master to refs/heads/main
+[33mc5a791d[m refs/heads/main@{Wed Sep 30 11:00:54 2026}: commit (initial): first commit
+[33mc5a791d[m HEAD@{Wed Sep 30 11:00:54 2026}: Branch: renamed refs/heads/master to refs/heads/main
+[33mc5a791d[m HEAD@{Wed Sep 30 11:00:54 2026}: commit (initial): first commit

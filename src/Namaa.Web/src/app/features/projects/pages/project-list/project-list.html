@@ -1,1 +1,18 @@
 <p>project-list works!</p>
+<div class="page-shell project-list-page">
+  <header class="page-heading">
+    <div><span class="eyebrow">{{ language.translate('nav.projects') }}</span><h1>{{ language.translate('projectList.title') }}</h1><p>{{ language.translate('projectList.description') }}</p></div>
+    <button class="button button-secondary" type="button" (click)="load()" [disabled]="loading()">{{ language.translate('common.refresh') }}</button>
+  </header>
+  @if (loading()) { <div class="project-loading" role="status">{{ language.translate('common.loading') }}</div> }
+  @else if (failed()) { <section class="notice notice-error" role="alert"><strong>{{ language.translate('common.unavailableTitle') }}</strong><p>{{ language.translate('common.apiUnavailable') }}</p><button class="button button-secondary" type="button" (click)="load()">{{ language.translate('common.retry') }}</button></section> }
+  @else {
+    <section class="surface-card project-table-card">
+      <div class="project-list-toolbar"><div><h2>{{ language.translate('dashboard.recentProjects') }}</h2><p>{{ filteredProjects().length }} / {{ projects().length }}</p></div><label class="project-search"><span class="visually-hidden">{{ language.translate('common.search') }}</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input class="field-control" type="search" [value]="searchTerm()" (input)="setSearch($any($event.target).value)" [attr.placeholder]="language.translate('common.searchPlaceholder')" /></label></div>
+      <div class="data-table-wrap"><table class="data-table"><thead><tr><th>{{ language.translate('dashboard.code') }}</th><th>{{ language.translate('dashboard.project') }}</th><th>{{ language.translate('projects.table.customerId') }}</th><th>{{ language.translate('dashboard.status') }}</th><th>{{ language.translate('dashboard.progress') }}</th><th>{{ language.translate('dashboard.budget') }}</th></tr></thead><tbody>
+        @for (project of filteredProjects(); track project.id) { <tr><td class="project-code">{{ project.projectCode }}</td><td class="project-name">{{ project.name }}</td><td>{{ formatNumber(project.customerId) }}</td><td><span class="status-badge" [class]="'status-badge ' + statusClass(project.status)">{{ statusLabel(project.status) }}</span></td><td><div class="table-progress"><span>{{ formatPercent(project.progressPercentage) }}</span><i><b [style.width.%]="project.progressPercentage"></b></i></div></td><td>{{ formatCurrency(project.budgetAmount) }}</td></tr> }
+        @empty { <tr><td colspan="6"><div class="empty-state">{{ language.translate('common.noResults') }}</div></td></tr> }
+      </tbody></table></div>
+    </section>
+  }
+</div>

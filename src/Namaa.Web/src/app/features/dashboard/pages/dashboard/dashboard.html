@@ -1,69 +1,106 @@
-<div class="dashboard" dir="rtl">
-  <div class="dashboard-header">
-    <div>
-      <h1>لوحة التحكم</h1>
-      <p>نظرة عامة على مشاريع وأعمال نماء</p>
+<div class="page-shell dashboard-page">
+  <section class="welcome-banner">
+    <div class="welcome-copy">
+      <span class="eyebrow">{{ language.translate('dashboard.eyebrow') }}</span>
+      <h2>{{ language.translate('dashboard.title') }}</h2>
+      <p>{{ language.translate('dashboard.description') }}</p>
     </div>
-
-    <a routerLink="/projects" class="view-projects"> عرض المشاريع </a>
-  </div>
-
-  <div class="stats-grid">
-    <div class="stat-card">
-      <h3>إجمالي المشاريع</h3>
-      <strong>{{ totalProjects() }}</strong>
-    </div>
-
-    <div class="stat-card">
-      <h3>المشاريع النشطة</h3>
-      <strong>{{ activeProjects() }}</strong>
-    </div>
-
-    <div class="stat-card">
-      <h3>المشاريع المكتملة</h3>
-      <strong>{{ completedProjects() }}</strong>
-    </div>
-  </div>
-
-  <section class="projects-section">
-    <h2>آخر المشاريع</h2>
-
-    <div class="table-wrapper">
-      <table>
-        <thead>
-          <tr>
-            <th>اسم المشروع</th>
-            <th>العميل</th>
-            <th>الحالة</th>
-          </tr>
-        </thead>
-
-        <tbody>
-          @for (project of projects(); track project.id) {
-            <tr>
-              <td>{{ project.name }}</td>
-              <td>{{ project.client }}</td>
-              <td>
-                @switch (project.status) {
-                  @case ('Active') {
-                    <span class="status active">نشط</span>
-                  }
-                  @case ('Planning') {
-                    <span class="status planning">تخطيط</span>
-                  }
-                  @case ('Completed') {
-                    <span class="status completed">مكتمل</span>
-                  }
-                }
-              </td>
-            </tr>
-          } @empty {
-            <tr>
-              <td colspan="3">لا توجد مشاريع حاليًا</td>
-            </tr>
-          }
-        </tbody>
-      </table>
+    <div class="welcome-actions">
+      <a class="button button-primary" routerLink="/projects">{{ language.translate('dashboard.viewAll') }}</a>
+      <button class="button button-ghost" type="button" (click)="refresh()" [disabled]="loading() || notificationsLoading()">{{ language.translate('dashboard.refresh') }}</button>
     </div>
   </section>
+
+  @if (loading()) {
+    <div class="kpi-grid" aria-hidden="true">
+      @for (item of [1, 2, 3, 4, 5, 6]; track item) { <div class="skeleton-card"><span></span><i></i></div> }
+    </div>
+  } @else if (failed()) {
+    <section class="notice notice-error" role="alert">
+      <strong>{{ language.translate('common.unavailableTitle') }}</strong>
+      <p>{{ language.translate('common.apiUnavailable') }}</p>
+      <button class="button button-secondary" type="button" (click)="load()">{{ language.translate('common.retry') }}</button>
+    </section>
+  } @else {
+    <section class="kpi-grid" [attr.aria-label]="language.translate('dashboard.eyebrow')">
+      <article class="kpi-card">
+        <div class="kpi-icon icon-emerald" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7.5h16v12H4zM8 7.5V5h8v2.5"/></svg></div>
+        <p>{{ language.translate('dashboard.totalProjects') }}</p><strong>{{ formatNumber(total()) }}</strong><span class="kpi-note">{{ language.translate('dashboard.statusDistribution') }}</span>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-icon icon-mint" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></div>
+        <p>{{ language.translate('dashboard.activeProjects') }}</p><strong>{{ formatNumber(active()) }}</strong><span class="kpi-note">{{ formatPercent(total() ? active() / total() * 100 : 0) }} {{ language.translate('dashboard.ofPortfolio') }}</span>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-icon icon-blue" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/><circle cx="12" cy="12" r="9"/></svg></div>
+        <p>{{ language.translate('dashboard.completedProjects') }}</p><strong>{{ formatNumber(completed()) }}</strong><span class="kpi-note">{{ language.translate('project.status.3') }}</span>
+      </article>
+      <article class="kpi-card" [class.kpi-alert]="delayed() > 0">
+        <div class="kpi-icon icon-amber" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+        <p>{{ language.translate('dashboard.delayedProjects') }}</p><strong>{{ formatNumber(delayed()) }}</strong><span class="kpi-note">{{ language.translate('dashboard.endDate') }}</span>
+      </article>
+      <article class="kpi-card kpi-wide">
+        <div class="kpi-icon icon-dark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v18m5-13.5c0-1.7-1.8-3-4.5-3S8 5 8 6.5 9.4 9 12.5 9 17 10.3 17 12s-1.8 3-4.5 3S8 13.7 8 15.5 9.8 19 12.5 19s4.5-1.3 4.5-3"/></svg></div>
+        <p>{{ language.translate('dashboard.budget') }}</p><strong class="currency-value">{{ formatCurrency(totalBudget()) }}</strong><span class="kpi-note">{{ language.translate('dashboard.budgetCaption') }}</span>
+      </article>
+      <article class="kpi-card kpi-wide">
+        <div class="kpi-icon icon-mint" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 18V6m0 12h16M7 15l4-4 3 2 5-6"/></svg></div>
+        <p>{{ language.translate('dashboard.progress') }}</p><strong>{{ formatPercent(averageProgress()) }}</strong><div class="progress-track" role="progressbar" [attr.aria-valuenow]="averageProgress()" aria-valuemin="0" aria-valuemax="100" [attr.aria-label]="language.translate('dashboard.progress')"><span [style.width.%]="averageProgress()"></span></div>
+      </article>
+    </section>
+
+    <div class="dashboard-grid">
+      <section class="surface-card chart-panel">
+        <div class="section-heading"><div><h2>{{ language.translate('dashboard.statusDistribution') }}</h2><p>{{ language.translate('dashboard.totalProjects') }} · {{ formatNumber(total()) }}</p></div></div>
+        @if (total() === 0) { <div class="empty-state">{{ language.translate('dashboard.noProjects') }}</div> }
+        @else {
+          <div class="distribution-list">
+            @for (item of statusDistribution(); track item.status) {
+              <div class="distribution-row">
+                <div class="distribution-label"><span class="chart-dot" [class]="'chart-dot chart-status-' + item.status"></span><span>{{ statusLabel(item.status) }}</span><strong>{{ formatNumber(item.count) }}</strong></div>
+                <div class="distribution-track" role="img" [attr.aria-label]="statusLabel(item.status) + ': ' + formatNumber(item.count)"><span [class]="'chart-status-' + item.status" [style.width.%]="item.percent"></span></div>
+              </div>
+            }
+          </div>
+        }
+      </section>
+
+      <section class="surface-card recent-panel">
+        <div class="section-heading"><div><h2>{{ language.translate('dashboard.recentProjects') }}</h2><p>{{ language.translate('dashboard.description') }}</p></div><a class="text-link" routerLink="/projects">{{ language.translate('dashboard.viewAll') }}<span aria-hidden="true">›</span></a></div>
+        @if (recentProjects().length === 0) { <div class="empty-state">{{ language.translate('dashboard.noProjects') }}</div> }
+        @else {
+          <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>{{ language.translate('dashboard.project') }}</th><th>{{ language.translate('dashboard.code') }}</th><th>{{ language.translate('dashboard.status') }}</th><th>{{ language.translate('dashboard.endDate') }}</th></tr></thead>
+            <tbody>@for (project of recentProjects(); track project.id) { <tr><td class="project-name">{{ project.name }}</td><td class="project-code">{{ project.projectCode }}</td><td><span class="status-badge" [class]="'status-badge ' + statusClass(project.status)">{{ statusLabel(project.status) }}</span></td><td>{{ formatDate(project.endDate) }}</td></tr> }</tbody>
+          </table></div>
+        }
+      </section>
+    </div>
+
+    <section class="surface-card notifications-panel">
+      <div class="section-heading"><div><h2>{{ language.translate('notifications.title') }}</h2><p>{{ formatNumber(notifications().length) }} {{ language.translate('notifications.count') }}</p></div><span class="notification-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12h4"/></svg></span></div>
+      @if (notificationsLoading()) { <p class="notification-state" role="status">{{ language.translate('common.loading') }}</p> }
+      @else if (notificationsFailed()) { <div class="notification-state notification-error" role="status">{{ language.translate('notifications.loadError') }}</div> }
+      @else if (notifications().length === 0) { <div class="notification-state">{{ language.translate('notifications.empty') }}</div> }
+      @else {
+        <ul class="notification-list">
+          @for (notification of notifications().slice(0, 4); track notification.id) {
+            <li><span class="notification-dot" aria-hidden="true"></span><div><strong>{{ notification.title }}</strong><p>{{ notification.message }}</p></div><time [attr.datetime]="notification.createdAt">{{ formatDate(notification.createdAt) }}</time></li>
+          }
+        </ul>
+      }
+    </section>
+
+    <section class="modules-section">
+      <div class="section-heading"><div><h2>{{ language.translate('dashboard.modules') }}</h2><p>{{ language.translate('dashboard.modulesCaption') }}</p></div></div>
+      <div class="module-grid">
+        <a class="module-card" routerLink="/projects"><span class="module-icon"><svg viewBox="0 0 24 24"><path d="M3 7.5h18v12H3zM8 7.5V5h8v2.5"/></svg></span><span><strong>{{ language.translate('nav.projects') }}</strong><small>{{ language.translate('dashboard.moduleProjects') }}</small></span><span class="module-arrow" aria-hidden="true">›</span></a>
+        <article class="module-card module-planned"><span class="module-icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m2-9a3 3 0 1 0 0-6m1 9a5 5 0 0 1 3 4v2"/></svg></span><span><strong>{{ language.translate('nav.crm') }}</strong><small>{{ language.translate('dashboard.moduleCrm') }}</small></span><span class="module-tag">{{ language.translate('nav.comingSoon') }}</span></article>
+        <article class="module-card module-planned"><span class="module-icon"><svg viewBox="0 0 24 24"><path d="M3 10h18M5 10v8m4-8v8m6-8v8m4-8v8M3 21h18M12 3l9 4H3l9-4Z"/></svg></span><span><strong>{{ language.translate('nav.finance') }}</strong><small>{{ language.translate('dashboard.moduleFinance') }}</small></span><span class="module-tag">{{ language.translate('nav.comingSoon') }}</span></article>
+        <a class="module-card" routerLink="/hr"><span class="module-icon"><svg viewBox="0 0 24 24"><path d="M8 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm8 1a3 3 0 1 0 0-6m-8 8c-4 0-6 2-6 5v2h12v-2c0-3-2-5-6-5Zm8 1c3 0 5 1.5 5 4v2h-4"/></svg></span><span><strong>{{ language.translate('nav.hr') }}</strong><small>{{ language.translate('dashboard.moduleHr') }}</small></span><span class="module-arrow" aria-hidden="true">›</span></a>
+        <article class="module-card module-planned"><span class="module-icon"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 2-1.6L20.5 8H6"/></svg></span><span><strong>{{ language.translate('nav.procurement') }}</strong><small>{{ language.translate('dashboard.moduleProcurement') }}</small></span><span class="module-tag">{{ language.translate('nav.comingSoon') }}</span></article>
+      </div>
+    </section>
+    <p class="capability-note">{{ language.translate('dashboard.unavailableMetrics') }}</p>
+  }
 </div>

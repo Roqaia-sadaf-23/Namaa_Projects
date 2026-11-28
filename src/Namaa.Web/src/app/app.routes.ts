@@ -18,9 +18,16 @@ export const routes: Routes = [
       },
       {
         path: 'projects',
+        data: { titleKey: 'projectList.title' },
         loadComponent: () =>
           import('./features/projects/pages/project-list/project-list').then((m) => m.ProjectList),
       },
+      {
+        path: 'hr',
+        data: { titleKey: 'nav.hr' },
+        loadComponent: () => import('./features/human-resources/pages/hr-directory/hr-directory').then((m) => m.HrDirectory),
+      },
     ],
   },
+  { path: '**', redirectTo: 'dashboard' },
 ];
