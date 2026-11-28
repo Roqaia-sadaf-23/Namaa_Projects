@@ -1,0 +1,61 @@
+name: Namaa Web CI
+
+on:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: namaa-web-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-frontend:
+    name: Build and test Namaa.Web
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    defaults:
+      run:
+        working-directory: src/Namaa.Web
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.12.0
+          cache: npm
+          cache-dependency-path: src/Namaa.Web/package-lock.json
+
+      - name: Use declared npm version
+        run: npm install --global npm@11.19.0
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build production application
+        run: npm run build
+
+      - name: Run unit tests
+        run: npm test -- --watch=false
+
+      - name: Generate coverage report
+        run: npm run test:coverage
+
+      - name: Check coverage thresholds
+        run: npm run coverage:check
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: namaa-web-coverage
+          path: src/Namaa.Web/coverage
+          if-no-files-found: error
+          retention-days: 14

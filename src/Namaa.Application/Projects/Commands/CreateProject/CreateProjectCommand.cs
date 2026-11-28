@@ -14,4 +14,5 @@ public sealed record CreateProjectCommand(
     string? Description,
     string? Location,
     DateTime? StartDate,
-    DateTime? EndDate) : IRequest<Result<ProjectDto>>;
+    DateTime? EndDate
+) : IRequest<Result<ProjectDto>>;

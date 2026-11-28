@@ -16,41 +16,42 @@ public sealed class AuditBehavior<TRequest, TResponse>(
     public Task<TResponse> Handle(
         TRequest request,
         RequestHandlerDelegate<TResponse> next,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         if (!AuditCommandCatalog.TryGet(request.GetType(), out var definition))
         {
             return next();
         }
-
         return auditTrail.ExecuteAsync(
             () => next(),
             response => CreateAuditRecord(request, response, definition),
-            cancellationToken);
+            cancellationToken
+        );
     }
 
     private AuditRecord? CreateAuditRecord(
         TRequest request,
         TResponse response,
-        AuditDefinition definition)
+        AuditDefinition definition
+    )
     {
         if (response is not IResult result)
         {
             throw new InvalidOperationException(
                 $"Auditable command '{request.GetType().Name}' must return Result or Result<T>.");
         }
-
         if (result.IsFailure)
         {
             return null;
         }
-
         return new AuditRecord(
             currentUser.UserId,
             definition.Action,
             definition.EntityType,
             GetEntityId(response),
-            definition.NewValuesFactory(request));
+            definition.NewValuesFactory(request)
+        );
     }
 
     private static long GetEntityId(TResponse response)
@@ -59,21 +60,19 @@ public sealed class AuditBehavior<TRequest, TResponse>(
             ?? throw new InvalidOperationException(
                 "A successful auditable command must return a value containing an Id property.");
         var value = valueProperty.GetValue(response)
-            ?? throw new InvalidOperationException(
-                "A successful auditable command returned a null value.");
+                            ?? throw new InvalidOperationException(
+                                "A successful auditable command returned a null value.");
         var idProperty = value.GetType().GetProperty("Id")
-            ?? throw new InvalidOperationException(
-                $"Auditable response value '{value.GetType().Name}' does not expose an Id property.");
+                            ?? throw new InvalidOperationException(
+                                $"Auditable response value '{value.GetType().Name}' does not expose an Id property.");
         var idValue = idProperty.GetValue(value)
-            ?? throw new InvalidOperationException("An auditable response returned a null entity Id.");
+                            ?? throw new InvalidOperationException("An auditable response returned a null entity Id.");
         var entityId = Convert.ToInt64(idValue, CultureInfo.InvariantCulture);
-
         if (entityId <= 0)
         {
             throw new InvalidOperationException(
                 $"An auditable response returned invalid entity Id '{entityId}'.");
         }
-
         return entityId;
     }
 }

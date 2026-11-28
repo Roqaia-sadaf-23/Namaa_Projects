@@ -6,9 +6,11 @@ public interface IRefreshTokenRepository
 {
     Task<RefreshToken?> FindByTokenHashForUpdateAsync(
         string tokenHash,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken = default
+    );
 
     Task AddAsync(
         RefreshToken refreshToken,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken = default
+    );
 }

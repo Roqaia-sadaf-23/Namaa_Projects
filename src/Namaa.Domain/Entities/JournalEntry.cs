@@ -14,7 +14,8 @@ public class JournalEntry
         long createdByUserId,
         string? description,
         string? sourceType,
-        long? sourceId)
+        long? sourceId
+    )
     {
         EntryNumber = DomainGuard.Required(entryNumber, nameof(entryNumber));
         EntryDate = entryDate;
@@ -27,22 +28,96 @@ public class JournalEntry
         CreatedAt = DateTime.Now;
     }
 
-    public long Id { get; private set; }
-    public string EntryNumber { get; private set; } = string.Empty;
-    public DateTime EntryDate { get; private set; }
-    public string? Description { get; private set; }
-    public string Status { get; private set; } = string.Empty;
-    public string? SourceType { get; private set; }
-    public long? SourceId { get; private set; }
-    public long CreatedByUserId { get; private set; }
-    public DateTime CreatedAt { get; private set; }
-    public DateTime? UpdatedAt { get; private set; }
-    public long? PostedByUserId { get; private set; }
-    public DateTime? PostedAt { get; private set; }
-    public byte[] RowVersion { get; private set; } = Array.Empty<byte>();
+    public long Id
+    {
+        get;
+        private set;
+    }
 
-    public User CreatedByUser { get; private set; } = null!;
-    public User? PostedByUser { get; private set; }
+    public string EntryNumber
+    {
+        get;
+        private set;
+    } = string.Empty;
+
+    public DateTime EntryDate
+    {
+        get;
+        private set;
+    }
+
+    public string? Description
+    {
+        get;
+        private set;
+    }
+
+    public string Status
+    {
+        get;
+        private set;
+    } = string.Empty;
+
+    public string? SourceType
+    {
+        get;
+        private set;
+    }
+
+    public long? SourceId
+    {
+        get;
+        private set;
+    }
+
+    public long CreatedByUserId
+    {
+        get;
+        private set;
+    }
+
+    public DateTime CreatedAt
+    {
+        get;
+        private set;
+    }
+
+    public DateTime? UpdatedAt
+    {
+        get;
+        private set;
+    }
+
+    public long? PostedByUserId
+    {
+        get;
+        private set;
+    }
+
+    public DateTime? PostedAt
+    {
+        get;
+        private set;
+    }
+
+    public byte[] RowVersion
+    {
+        get;
+        private set;
+    } = Array.Empty<byte>();
+
+    public User CreatedByUser
+    {
+        get;
+        private set;
+    } = null!;
+
+    public User? PostedByUser
+    {
+        get;
+        private set;
+    }
+
     public IReadOnlyCollection<JournalEntryLine> Lines => _lines;
 
     public static JournalEntry Create(
@@ -51,8 +126,9 @@ public class JournalEntry
         long createdByUserId,
         string? description = null,
         string? sourceType = null,
-        long? sourceId = null) =>
-        new(entryNumber, entryDate, createdByUserId, description, sourceType, sourceId);
+        long? sourceId = null
+    ) =>
+                new(entryNumber, entryDate, createdByUserId, description, sourceType, sourceId);
 
     public JournalEntryLine AddLine(
         long accountId,
@@ -61,13 +137,23 @@ public class JournalEntry
         long? branchId = null,
         long? costCenterId = null,
         long? projectId = null,
-        string? description = null)
+        string? description = null
+    )
     {
         var lineNumber = Lines.Count == 0
             ? (short)1
             : checked((short)(Lines.Max(line => line.LineNumber) + 1));
         var line = JournalEntryLine.Create(
-            this, lineNumber, accountId, debit, credit, branchId, costCenterId, projectId, description);
+            this,
+            lineNumber,
+            accountId,
+            debit,
+            credit,
+            branchId,
+            costCenterId,
+            projectId,
+            description
+        );
         _lines.Add(line);
         UpdatedAt = DateTime.Now;
         return line;

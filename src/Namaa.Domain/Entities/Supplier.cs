@@ -14,23 +14,101 @@ public class Supplier
         CreatedAt = DateTime.Now;
     }
 
-    public long Id { get; private set; }
-    public string SupplierCode { get; private set; } = string.Empty;
-    public string Name { get; private set; } = string.Empty;
-    public string? PhoneNumber { get; private set; }
-    public string? Email { get; private set; }
-    public string? Address { get; private set; }
-    public string? City { get; private set; }
-    public string? TaxNumber { get; private set; }
-    public string? CommercialRegister { get; private set; }
-    public string? Notes { get; private set; }
-    public bool IsActive { get; private set; }
-    public DateTime CreatedAt { get; private set; }
-    public DateTime? UpdatedAt { get; private set; }
-    public byte[] RowVersion { get; private set; } = Array.Empty<byte>();
+    public long Id
+    {
+        get;
+        private set;
+    }
 
-    public ICollection<PurchaseInvoice> PurchaseInvoices { get; private set; } = new List<PurchaseInvoice>();
-    public ICollection<PaymentVoucher> PaymentVouchers { get; private set; } = new List<PaymentVoucher>();
+    public string SupplierCode
+    {
+        get;
+        private set;
+    } = string.Empty;
+
+    public string Name
+    {
+        get;
+        private set;
+    } = string.Empty;
+
+    public string? PhoneNumber
+    {
+        get;
+        private set;
+    }
+
+    public string? Email
+    {
+        get;
+        private set;
+    }
+
+    public string? Address
+    {
+        get;
+        private set;
+    }
+
+    public string? City
+    {
+        get;
+        private set;
+    }
+
+    public string? TaxNumber
+    {
+        get;
+        private set;
+    }
+
+    public string? CommercialRegister
+    {
+        get;
+        private set;
+    }
+
+    public string? Notes
+    {
+        get;
+        private set;
+    }
+
+    public bool IsActive
+    {
+        get;
+        private set;
+    }
+
+    public DateTime CreatedAt
+    {
+        get;
+        private set;
+    }
+
+    public DateTime? UpdatedAt
+    {
+        get;
+        private set;
+    }
+
+    public byte[] RowVersion
+    {
+        get;
+        private set;
+    } = Array.Empty<byte>();
+
+    public ICollection<PurchaseInvoice> PurchaseInvoices
+    {
+        get;
+        private set;
+    } = new List<PurchaseInvoice>();
+
+    public ICollection<PaymentVoucher> PaymentVouchers
+    {
+        get;
+        private set;
+    } = new List<PaymentVoucher>();
 
     public static Supplier Create(string supplierCode, string name) => new(supplierCode, name);
 
@@ -42,7 +120,8 @@ public class Supplier
         string? city = null,
         string? taxNumber = null,
         string? commercialRegister = null,
-        string? notes = null)
+        string? notes = null
+    )
     {
         Name = DomainGuard.Required(name, nameof(name));
         PhoneNumber = phoneNumber;

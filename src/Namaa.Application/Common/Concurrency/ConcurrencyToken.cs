@@ -11,18 +11,15 @@ public static class ConcurrencyToken
     public static bool TryDecode(string? value, out byte[] rowVersion)
     {
         rowVersion = Array.Empty<byte>();
-
         if (string.IsNullOrWhiteSpace(value))
         {
             return false;
         }
-
         var buffer = new byte[value.Length];
         if (!Convert.TryFromBase64String(value, buffer, out var bytesWritten) || bytesWritten != 8)
         {
             return false;
         }
-
         rowVersion = buffer[..bytesWritten];
         return true;
     }

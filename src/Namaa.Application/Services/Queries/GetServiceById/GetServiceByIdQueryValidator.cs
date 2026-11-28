@@ -6,4 +6,3 @@ public sealed class GetServiceByIdQueryValidator : AbstractValidator<GetServiceB
 {
     public GetServiceByIdQueryValidator() => RuleFor(x => x.Id).GreaterThan((long)0);
 }
-

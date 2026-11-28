@@ -7,8 +7,13 @@ namespace Namaa.Infrastructure.Persistence.Repositories;
 public sealed class ProjectRepository(NamaaDbContext dbContext) : IProjectRepository
 {
     public Task<bool> ExistsByCodeAsync(
-        string projectCode,
-        CancellationToken cancellationToken = default) =>
+
+
+string projectCode,
+
+
+CancellationToken cancellationToken = default
+) =>
         dbContext.Projects
             .AsNoTracking()
             .AnyAsync(
@@ -17,35 +22,41 @@ public sealed class ProjectRepository(NamaaDbContext dbContext) : IProjectReposi
 
     public Task<bool> ExistsBySourceQuotationIdAsync(
         long sourceQuotationId,
-        CancellationToken cancellationToken = default) =>
-        dbContext.Projects
-            .AsNoTracking()
-            .AnyAsync(
-                project => project.SourceQuotationId == sourceQuotationId,
-                cancellationToken);
+        CancellationToken cancellationToken = default
+    ) =>
+                dbContext.Projects
+                    .AsNoTracking()
+                    .AnyAsync(
+                    project => project.SourceQuotationId == sourceQuotationId,
+                    cancellationToken
+                );
 
     public Task<Project?> FindByIdAsync(
         long id,
-        CancellationToken cancellationToken = default) =>
-        dbContext.Projects
-            .AsNoTracking()
-            .SingleOrDefaultAsync(project => project.Id == id, cancellationToken);
+        CancellationToken cancellationToken = default
+    ) =>
+                dbContext.Projects
+                    .AsNoTracking()
+                    .SingleOrDefaultAsync(project => project.Id == id, cancellationToken);
 
     public Task<Project?> FindForUpdateAsync(
         long id,
-        CancellationToken cancellationToken = default) =>
-        dbContext.Projects
-            .SingleOrDefaultAsync(project => project.Id == id, cancellationToken);
+        CancellationToken cancellationToken = default
+    ) =>
+                dbContext.Projects
+                    .SingleOrDefaultAsync(project => project.Id == id, cancellationToken);
 
     public async Task<IReadOnlyList<Project>> GetAllAsync(
-        CancellationToken cancellationToken = default) =>
-        await dbContext.Projects
-            .AsNoTracking()
-            .OrderBy(project => project.Id)
-            .ToListAsync(cancellationToken);
+        CancellationToken cancellationToken = default
+    ) =>
+                await dbContext.Projects
+                    .AsNoTracking()
+                    .OrderBy(project => project.Id)
+                    .ToListAsync(cancellationToken);
 
     public async Task AddAsync(
         Project project,
-        CancellationToken cancellationToken = default) =>
-        await dbContext.Projects.AddAsync(project, cancellationToken);
+        CancellationToken cancellationToken = default
+    ) =>
+                await dbContext.Projects.AddAsync(project, cancellationToken);
 }

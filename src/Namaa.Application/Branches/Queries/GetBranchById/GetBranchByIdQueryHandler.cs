@@ -14,4 +14,3 @@ public sealed class GetBranchByIdQueryHandler(IBranchRepository repository) : IR
         return entity is null ? Result.Failure<BranchDto>(BranchErrors.NotFound) : Result.Success(BranchDto.FromEntity(entity));
     }
 }
-

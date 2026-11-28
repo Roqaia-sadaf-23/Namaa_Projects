@@ -16,6 +16,5 @@ public sealed class ProjectStatusHistoryController(ISender sender) : ControllerB
 
     [HttpGet("{id:long}")]
     public async Task<IActionResult> GetById(long projectId, long id, CancellationToken cancellationToken) =>
-        (await sender.Send(new GetProjectStatusHistoryByIdQuery(projectId, id), cancellationToken)).ToActionResult(this);
+                (await sender.Send(new GetProjectStatusHistoryByIdQuery(projectId, id), cancellationToken)).ToActionResult(this);
 }
-

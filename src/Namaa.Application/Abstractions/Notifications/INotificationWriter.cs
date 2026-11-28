@@ -3,8 +3,13 @@ namespace Namaa.Application.Abstractions.Notifications;
 public interface INotificationWriter
 {
     Task CreateAsync(
-        NotificationWriteModel notification,
-        CancellationToken cancellationToken = default);
+
+
+NotificationWriteModel notification,
+
+
+CancellationToken cancellationToken = default
+);
 }
 
 public sealed record NotificationWriteModel(
@@ -12,4 +17,5 @@ public sealed record NotificationWriteModel(
     string Type,
     long EntityId,
     string Title,
-    string Message);
+    string Message
+);

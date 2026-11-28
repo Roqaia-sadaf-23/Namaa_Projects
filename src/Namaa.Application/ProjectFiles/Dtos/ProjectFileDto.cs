@@ -10,7 +10,8 @@ public sealed record ProjectFileDto(
     string? ContentType,
     long FileSizeBytes,
     string? Description,
-    DateTime UploadedAt)
+    DateTime UploadedAt
+)
 {
     internal static ProjectFileDto FromEntity(ProjectFile file) =>
         new(
@@ -21,5 +22,6 @@ public sealed record ProjectFileDto(
             file.ContentType,
             file.FileSizeBytes,
             file.Description,
-            file.UploadedAt);
+            file.UploadedAt
+        );
 }

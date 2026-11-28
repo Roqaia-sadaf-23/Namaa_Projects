@@ -10,9 +10,8 @@ public sealed class LoginCommandValidator : AbstractValidator<LoginCommand>
             .NotEmpty()
             .EmailAddress()
             .MaximumLength(254);
-
         RuleFor(command => command.Password)
-            .NotEmpty()
-            .MaximumLength(1024);
+                            .NotEmpty()
+                            .MaximumLength(1024);
     }
 }

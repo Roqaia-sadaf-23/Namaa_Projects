@@ -8,12 +8,14 @@ namespace Namaa.Application.ProjectMembers.Queries.GetProjectMembers;
 
 public sealed class GetProjectMembersQueryHandler(
     IProjectMemberRepository projectMemberRepository,
-    IProjectRepository projectRepository)
+    IProjectRepository projectRepository
+)
     : IRequestHandler<GetProjectMembersQuery, Result<IReadOnlyList<ProjectMemberDto>>>
 {
     public async Task<Result<IReadOnlyList<ProjectMemberDto>>> Handle(
         GetProjectMembersQuery request,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         if (await projectRepository.FindByIdAsync(
                 request.ProjectId,
@@ -22,14 +24,13 @@ public sealed class GetProjectMembersQueryHandler(
             return Result.Failure<IReadOnlyList<ProjectMemberDto>>(
                 ProjectMemberErrors.ProjectNotFound);
         }
-
         var members = await projectMemberRepository.GetByProjectIdAsync(
-            request.ProjectId,
-            cancellationToken);
-
+                            request.ProjectId,
+                            cancellationToken);
         return Result.Success<IReadOnlyList<ProjectMemberDto>>(
             members
-                .Select(ProjectMemberDto.FromEntity)
-                .ToArray());
+                                .Select(ProjectMemberDto.FromEntity)
+                                .ToArray()
+        );
     }
 }

@@ -7,4 +7,5 @@ public sealed record UpdateProjectStageRequest(
     decimal ProgressPercentage,
     string? Description,
     DateTime? StartDate,
-    DateTime? EndDate);
+    DateTime? EndDate
+);

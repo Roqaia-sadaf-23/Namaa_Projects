@@ -22,7 +22,8 @@ public sealed record ProjectDto(
     long CreatedByUserId,
     DateTime CreatedAt,
     DateTime? UpdatedAt,
-    string RowVersion)
+    string RowVersion
+)
 {
     internal static ProjectDto FromEntity(Project project) =>
         new(
@@ -43,5 +44,6 @@ public sealed record ProjectDto(
             project.CreatedByUserId,
             project.CreatedAt,
             project.UpdatedAt,
-            ConcurrencyToken.Encode(project.RowVersion));
+            ConcurrencyToken.Encode(project.RowVersion)
+        );
 }

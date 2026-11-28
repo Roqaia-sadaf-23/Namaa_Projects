@@ -11,10 +11,10 @@ public sealed class UpdateServiceCommandHandler(IServiceRepository repository, I
     public async Task<Result<ServiceDto>> Handle(UpdateServiceCommand request, CancellationToken cancellationToken)
     {
         var entity = await repository.FindForUpdateAsync(request.Id, cancellationToken);
-        if (entity is null) return Result.Failure<ServiceDto>(ServiceErrors.NotFound);
+        if (entity is null)
+            return Result.Failure<ServiceDto>(ServiceErrors.NotFound);
         entity.Update(request.Name, request.DefaultPrice, request.Category, request.Description);
         await dbContext.SaveChangesAsync(cancellationToken);
         return Result.Success(ServiceDto.FromEntity(entity));
     }
 }
-

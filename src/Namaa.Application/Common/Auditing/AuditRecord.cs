@@ -5,4 +5,5 @@ public sealed record AuditRecord(
     string Action,
     string EntityType,
     long EntityId,
-    string? NewValues = null);
+    string? NewValues = null
+);

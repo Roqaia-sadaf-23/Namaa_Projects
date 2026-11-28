@@ -10,20 +10,23 @@ public interface IProjectRepository
 
     Task<bool> ExistsBySourceQuotationIdAsync(
         long sourceQuotationId,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken = default
+    );
 
     Task<Project?> FindByIdAsync(
         long id,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken = default
+    );
 
     Task<Project?> FindForUpdateAsync(
         long id,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken = default
+    );
 
     Task<IReadOnlyList<Project>> GetAllAsync(
-        CancellationToken cancellationToken = default);
+                CancellationToken cancellationToken = default);
 
     Task AddAsync(
-        Project project,
-        CancellationToken cancellationToken = default);
+                Project project,
+                CancellationToken cancellationToken = default);
 }

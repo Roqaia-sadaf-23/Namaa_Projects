@@ -11,11 +11,11 @@ public sealed class CreateSupplierCommandHandler(ISupplierRepository repository,
 {
     public async Task<Result<SupplierDto>> Handle(CreateSupplierCommand request, CancellationToken cancellationToken)
     {
-        if (await repository.ExistsBySupplierCodeAsync(request.SupplierCode, null, cancellationToken)) return Result.Failure<SupplierDto>(SupplierErrors.Duplicate);
+        if (await repository.ExistsBySupplierCodeAsync(request.SupplierCode, null, cancellationToken))
+            return Result.Failure<SupplierDto>(SupplierErrors.Duplicate);
         var entity = Supplier.Create(request.SupplierCode, request.Name);
         await repository.AddAsync(entity, cancellationToken);
         await dbContext.SaveChangesAsync(cancellationToken);
         return Result.Success(SupplierDto.FromEntity(entity));
     }
 }
-

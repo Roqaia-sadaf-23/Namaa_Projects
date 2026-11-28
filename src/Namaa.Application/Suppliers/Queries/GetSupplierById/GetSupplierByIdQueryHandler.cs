@@ -14,4 +14,3 @@ public sealed class GetSupplierByIdQueryHandler(ISupplierRepository repository) 
         return entity is null ? Result.Failure<SupplierDto>(SupplierErrors.NotFound) : Result.Success(SupplierDto.FromEntity(entity));
     }
 }
-

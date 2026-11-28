@@ -28,8 +28,8 @@ public sealed class ProjectFileStorageAcceptanceTests(NamaaApiFixture fixture)
             content,
             "report.txt",
             "text/plain",
-            spoofedStorageKey);
-
+            spoofedStorageKey
+        );
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         var body = await response.Content.ReadAsStringAsync();
         var dto = JsonSerializer.Deserialize<ProjectFileDto>(body, JsonOptions)!;
@@ -37,19 +37,21 @@ public sealed class ProjectFileStorageAcceptanceTests(NamaaApiFixture fixture)
         Assert.Equal(content.Length, dto.FileSizeBytes);
         Assert.DoesNotContain("storageKey", body, StringComparison.OrdinalIgnoreCase);
         Assert.False(body.Contains(spoofedStorageKey, StringComparison.Ordinal));
-
-        var storageKey = await fixture.WithDbContextAsync(async db =>
-        {
-            var metadata = await db.ProjectFiles.AsNoTracking().SingleAsync(file => file.Id == dto.Id);
-            var audit = await db.AuditLogs.AsNoTracking().SingleAsync(log =>
-                log.EntityId == dto.Id && log.Action == "ProjectFile.MetadataCreated");
-            Assert.Equal(fixture.ActiveUserId, metadata.UploadedByUserId);
-            Assert.Equal(fixture.ActiveUserId, audit.UserId);
-            Assert.NotEqual(spoofedStorageKey, metadata.StorageKey);
-            Assert.StartsWith("objects/", metadata.StorageKey, StringComparison.Ordinal);
-            return metadata.StorageKey;
-        });
-
+        var storageKey = await fixture.WithDbContextAsync(
+            async db =>
+                        {
+                            var metadata = await db.ProjectFiles.AsNoTracking().SingleAsync(file => file.Id == dto.Id);
+                            var audit = await db.AuditLogs.AsNoTracking().SingleAsync(
+                                log =>
+                                                log.EntityId == dto.Id && log.Action == "ProjectFile.MetadataCreated"
+                            );
+                            Assert.Equal(fixture.ActiveUserId, metadata.UploadedByUserId);
+                            Assert.Equal(fixture.ActiveUserId, audit.UserId);
+                            Assert.NotEqual(spoofedStorageKey, metadata.StorageKey);
+                            Assert.StartsWith("objects/", metadata.StorageKey, StringComparison.Ordinal);
+                            return metadata.StorageKey;
+                        }
+        );
         await using var scope = fixture.Factory.Services.CreateAsyncScope();
         var storage = scope.ServiceProvider.GetRequiredService<IFileStorage>();
         Assert.True(await storage.ExistsAsync(storageKey));
@@ -66,14 +68,16 @@ public sealed class ProjectFileStorageAcceptanceTests(NamaaApiFixture fixture)
             project.Id,
             Encoding.UTF8.GetBytes("anonymous upload"),
             "anonymous.txt",
-            "text/plain");
-
+            "text/plain"
+        );
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
-        await fixture.WithDbContextAsync(async db =>
-        {
-            Assert.False(await db.ProjectFiles.AnyAsync(file => file.ProjectId == project.Id));
-            Assert.Equal(auditCount, await db.AuditLogs.CountAsync());
-        });
+        await fixture.WithDbContextAsync(
+            async db =>
+                        {
+                            Assert.False(await db.ProjectFiles.AnyAsync(file => file.ProjectId == project.Id));
+                            Assert.Equal(auditCount, await db.AuditLogs.CountAsync());
+                        }
+        );
     }
 
     [Fact]
@@ -87,12 +91,11 @@ public sealed class ProjectFileStorageAcceptanceTests(NamaaApiFixture fixture)
             project.Id,
             expected,
             "download.txt",
-            "text/plain");
+            "text/plain"
+        );
         var metadata = (await upload.Content.ReadFromJsonAsync<ProjectFileDto>())!;
-
         using var response = await client.GetAsync(
-            $"/api/projects/{project.Id}/files/{metadata.Id}/download");
-
+                            $"/api/projects/{project.Id}/files/{metadata.Id}/download");
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("text/plain", response.Content.Headers.ContentType?.MediaType);
         Assert.Equal("download.txt", response.Content.Headers.ContentDisposition?.FileNameStar);
@@ -110,12 +113,11 @@ public sealed class ProjectFileStorageAcceptanceTests(NamaaApiFixture fixture)
             projectB.Id,
             Encoding.UTF8.GetBytes("private to project B"),
             "private.txt",
-            "text/plain");
+            "text/plain"
+        );
         var metadata = (await upload.Content.ReadFromJsonAsync<ProjectFileDto>())!;
-
         using var response = await client.GetAsync(
-            $"/api/projects/{projectA.Id}/files/{metadata.Id}/download");
-
+                            $"/api/projects/{projectA.Id}/files/{metadata.Id}/download");
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
@@ -129,30 +131,35 @@ public sealed class ProjectFileStorageAcceptanceTests(NamaaApiFixture fixture)
             project.Id,
             Encoding.UTF8.GetBytes("will be removed"),
             "missing.txt",
-            "text/plain");
+            "text/plain"
+        );
         var metadata = (await upload.Content.ReadFromJsonAsync<ProjectFileDto>())!;
-        var storageKey = await fixture.WithDbContextAsync(db => db.ProjectFiles
-            .Where(file => file.Id == metadata.Id)
-            .Select(file => file.StorageKey)
-            .SingleAsync());
+        var storageKey = await fixture.WithDbContextAsync(
+            db => db.ProjectFiles
+                            .Where(file => file.Id == metadata.Id)
+                            .Select(file => file.StorageKey)
+                .SingleAsync()
+        );
         await using (var scope = fixture.Factory.Services.CreateAsyncScope())
         {
             await scope.ServiceProvider.GetRequiredService<IFileStorage>()
                 .DeleteAsync(storageKey);
         }
         fixture.LogSink.Clear();
-
         using var response = await client.GetAsync(
-            $"/api/projects/{project.Id}/files/{metadata.Id}/download");
+                            $"/api/projects/{project.Id}/files/{metadata.Id}/download");
         var body = await response.Content.ReadAsStringAsync();
-
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         Assert.DoesNotContain(fixture.StorageRoot, body, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain(storageKey, body, StringComparison.Ordinal);
-        Assert.Contains(fixture.LogSink.Events, logEvent =>
-            logEvent.RenderMessage(CultureInfo.InvariantCulture).Contains(
-                "Stored content is missing",
-                StringComparison.Ordinal));
+        Assert.Contains(
+            fixture.LogSink.Events,
+            logEvent =>
+                            logEvent.RenderMessage(CultureInfo.InvariantCulture).Contains(
+                                "Stored content is missing",
+                                StringComparison.Ordinal
+                            )
+        );
     }
 
     [Fact]
@@ -161,26 +168,33 @@ public sealed class ProjectFileStorageAcceptanceTests(NamaaApiFixture fixture)
         var project = await fixture.SeedProjectAsync();
         var auditCount = await fixture.WithDbContextAsync(db => db.AuditLogs.CountAsync());
         var existingFiles = Directory.Exists(fixture.StorageRoot)
-            ? Directory.GetFiles(fixture.StorageRoot, "*", SearchOption.AllDirectories).Length
-            : 0;
+                            ? Directory.GetFiles(fixture.StorageRoot, "*", SearchOption.AllDirectories).Length
+                            : 0;
         using var client = await fixture.CreateAuthenticatedClientAsync();
         using var response = await UploadAsync(
             client,
             project.Id,
             new byte[1025],
             "too-large.bin",
-            "application/octet-stream");
-
+            "application/octet-stream"
+        );
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.Equal(existingFiles, Directory.GetFiles(
+        Assert.Equal(
+            existingFiles,
+            Directory.GetFiles(
             fixture.StorageRoot,
             "*",
-            SearchOption.AllDirectories).Length);
-        await fixture.WithDbContextAsync(async db =>
-        {
-            Assert.False(await db.ProjectFiles.AnyAsync(file => file.ProjectId == project.Id));
-            Assert.Equal(auditCount, await db.AuditLogs.CountAsync());
-        });
+            SearchOption.AllDirectories
+        )
+.Length
+        );
+        await fixture.WithDbContextAsync(
+            async db =>
+                        {
+                            Assert.False(await db.ProjectFiles.AnyAsync(file => file.ProjectId == project.Id));
+                            Assert.Equal(auditCount, await db.AuditLogs.CountAsync());
+                        }
+        );
     }
 
     [Fact]
@@ -196,15 +210,17 @@ public sealed class ProjectFileStorageAcceptanceTests(NamaaApiFixture fixture)
             project.Id,
             Encoding.UTF8.GetBytes("safe despite filename"),
             "../../escape.txt",
-            "text/plain");
-
+            "text/plain"
+        );
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.False(File.Exists(escapedPath));
-        await fixture.WithDbContextAsync(async db =>
-        {
-            Assert.False(await db.ProjectFiles.AnyAsync(file => file.ProjectId == project.Id));
-            Assert.Equal(auditCount, await db.AuditLogs.CountAsync());
-        });
+        await fixture.WithDbContextAsync(
+            async db =>
+                        {
+                            Assert.False(await db.ProjectFiles.AnyAsync(file => file.ProjectId == project.Id));
+                            Assert.Equal(auditCount, await db.AuditLogs.CountAsync());
+                        }
+        );
     }
 
     [Fact]
@@ -218,14 +234,16 @@ public sealed class ProjectFileStorageAcceptanceTests(NamaaApiFixture fixture)
             project.Id,
             Encoding.UTF8.GetBytes("not executable content"),
             "payload.exe",
-            "application/x-msdownload");
-
+            "application/x-msdownload"
+        );
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        await fixture.WithDbContextAsync(async db =>
-        {
-            Assert.False(await db.ProjectFiles.AnyAsync(file => file.ProjectId == project.Id));
-            Assert.Equal(auditCount, await db.AuditLogs.CountAsync());
-        });
+        await fixture.WithDbContextAsync(
+            async db =>
+                        {
+                            Assert.False(await db.ProjectFiles.AnyAsync(file => file.ProjectId == project.Id));
+                            Assert.Equal(auditCount, await db.AuditLogs.CountAsync());
+                        }
+        );
     }
 
     private static async Task<HttpResponseMessage> UploadAsync(
@@ -234,7 +252,8 @@ public sealed class ProjectFileStorageAcceptanceTests(NamaaApiFixture fixture)
         byte[] content,
         string fileName,
         string contentType,
-        string? spoofedStorageKey = null)
+        string? spoofedStorageKey = null
+    )
     {
         using var form = new MultipartFormDataContent();
         var fileContent = new ByteArrayContent(content);
@@ -244,7 +263,6 @@ public sealed class ProjectFileStorageAcceptanceTests(NamaaApiFixture fixture)
         form.Add(new StringContent(long.MaxValue.ToString(CultureInfo.InvariantCulture)), "UploadedByUserId");
         if (spoofedStorageKey is not null)
             form.Add(new StringContent(spoofedStorageKey), "StorageKey");
-
         return await client.PostAsync($"/api/projects/{projectId}/files/upload", form);
     }
 

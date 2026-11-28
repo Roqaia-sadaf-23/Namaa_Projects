@@ -12,7 +12,8 @@ public class CustomerContact
         string? email,
         string? phoneNumber,
         string? jobTitle,
-        bool isPrimary)
+        bool isPrimary
+    )
     {
         Customer = customer ?? throw new ArgumentNullException(nameof(customer));
         FullName = DomainGuard.Required(fullName, nameof(fullName));
@@ -24,16 +25,59 @@ public class CustomerContact
         CreatedAt = DateTime.UtcNow;
     }
 
-    public long Id { get; private set; }
-    public long CustomerId { get; private set; }
-    public string FullName { get; private set; } = string.Empty;
-    public string? JobTitle { get; private set; }
-    public string? Email { get; private set; }
-    public string? PhoneNumber { get; private set; }
-    public bool IsPrimary { get; private set; }
-    public DateTime CreatedAt { get; private set; }
+    public long Id
+    {
+        get;
+        private set;
+    }
 
-    public Customer Customer { get; private set; } = null!;
+    public long CustomerId
+    {
+        get;
+        private set;
+    }
+
+    public string FullName
+    {
+        get;
+        private set;
+    } = string.Empty;
+
+    public string? JobTitle
+    {
+        get;
+        private set;
+    }
+
+    public string? Email
+    {
+        get;
+        private set;
+    }
+
+    public string? PhoneNumber
+    {
+        get;
+        private set;
+    }
+
+    public bool IsPrimary
+    {
+        get;
+        private set;
+    }
+
+    public DateTime CreatedAt
+    {
+        get;
+        private set;
+    }
+
+    public Customer Customer
+    {
+        get;
+        private set;
+    } = null!;
 
     internal static CustomerContact Create(
         Customer customer,
@@ -41,8 +85,9 @@ public class CustomerContact
         string? email,
         string? phoneNumber,
         string? jobTitle = null,
-        bool isPrimary = false) =>
-        new(customer, fullName, email, phoneNumber, jobTitle, isPrimary);
+        bool isPrimary = false
+    ) =>
+                new(customer, fullName, email, phoneNumber, jobTitle, isPrimary);
 
     public void Update(string fullName, string? email, string? phoneNumber, string? jobTitle = null)
     {

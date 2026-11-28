@@ -15,24 +15,26 @@ public sealed class TechnicalLoggingTests
         const string connectionString = "Server=example;Password=database-secret";
         const string signingKey = "jwt-signing-secret";
         var configuration = new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?>
-            {
-                ["ConnectionStrings:DefaultConnection"] = connectionString,
-                ["Jwt:SigningKey"] = signingKey,
-                ["Serilog:MinimumLevel:Default"] = "Information"
-            })
-            .Build();
+                            .AddInMemoryCollection(
+            new Dictionary<string, string?>
+                            {
+                                ["ConnectionStrings:DefaultConnection"] = connectionString,
+                                ["Jwt:SigningKey"] = signingKey,
+                                ["Serilog:MinimumLevel:Default"] = "Information"
+                            }
+        )
+                .Build();
         var sink = new RecordingSink();
         using var logger = TechnicalLogging.Configure(
-                new LoggerConfiguration(),
-                configuration,
-                "Namaa.Api",
-                "Test")
-            .WriteTo.Sink(sink)
-            .CreateLogger();
-
+            new LoggerConfiguration(),
+            configuration,
+            "Namaa.Api",
+            "Test"
+        )
+                .WriteTo
+                .Sink(sink)
+                .CreateLogger();
         logger.Information("Application startup completed");
-
         var logEvent = Assert.Single(sink.Events);
         var rendered = logEvent.RenderMessage(CultureInfo.InvariantCulture);
         Assert.DoesNotContain(connectionString, rendered, StringComparison.Ordinal);

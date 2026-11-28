@@ -14,14 +14,15 @@ public sealed class EfNotificationWriter(
             LogLevel.Error,
             new EventId(1, "NotificationPersistenceFailure"),
             "Notification persistence failed for recipient {RecipientUserId}, type {NotificationType}, " +
-            "entity {EntityId}; failure type {FailureType}");
+            "entity {EntityId}; failure type {FailureType}"
+        );
 
     public async Task CreateAsync(
         NotificationWriteModel notification,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default
+    )
     {
         ArgumentNullException.ThrowIfNull(notification);
-
         try
         {
             var entity = Notification.Create(
@@ -29,8 +30,8 @@ public sealed class EfNotificationWriter(
                 notification.Title,
                 notification.Message,
                 notification.Type,
-                notification.EntityId);
-
+                notification.EntityId
+            );
             await dbContext.Notifications.AddAsync(entity, cancellationToken);
             await dbContext.SaveChangesAsync(cancellationToken);
         }
@@ -46,7 +47,8 @@ public sealed class EfNotificationWriter(
                 notification.Type,
                 notification.EntityId,
                 exception.GetType().Name,
-                null);
+                null
+            );
             throw;
         }
     }

@@ -6,4 +6,3 @@ public sealed class GetBranchByIdQueryValidator : AbstractValidator<GetBranchByI
 {
     public GetBranchByIdQueryValidator() => RuleFor(x => x.Id).GreaterThan((long)0);
 }
-

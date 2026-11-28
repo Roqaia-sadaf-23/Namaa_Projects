@@ -6,4 +6,3 @@ public sealed class GetRoleByIdQueryValidator : AbstractValidator<GetRoleByIdQue
 {
     public GetRoleByIdQueryValidator() => RuleFor(x => x.Id).GreaterThan((byte)0);
 }
-

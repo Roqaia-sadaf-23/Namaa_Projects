@@ -11,11 +11,11 @@ public sealed class CreateBranchCommandHandler(IBranchRepository repository, IAp
 {
     public async Task<Result<BranchDto>> Handle(CreateBranchCommand request, CancellationToken cancellationToken)
     {
-        if (await repository.ExistsByBranchCodeAsync(request.BranchCode, null, cancellationToken)) return Result.Failure<BranchDto>(BranchErrors.Duplicate);
+        if (await repository.ExistsByBranchCodeAsync(request.BranchCode, null, cancellationToken))
+            return Result.Failure<BranchDto>(BranchErrors.Duplicate);
         var entity = Branch.Create(request.BranchCode, request.Name, request.Address, request.City);
         await repository.AddAsync(entity, cancellationToken);
         await dbContext.SaveChangesAsync(cancellationToken);
         return Result.Success(BranchDto.FromEntity(entity));
     }
 }
-

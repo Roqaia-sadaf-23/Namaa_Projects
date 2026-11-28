@@ -16,17 +16,16 @@ public sealed class ConcurrencyBehaviorTests
         var context = new RecordingConcurrencyTokenContext();
         var behavior = new ConcurrencyBehavior<TestCommand, bool>(context);
         var handlerReached = false;
-
         var response = await behavior.Handle(
             command,
             () =>
-            {
-                handlerReached = true;
-                Assert.Equal(expected, context.CurrentToken);
-                return Task.FromResult(true);
-            },
-            CancellationToken.None);
-
+                            {
+                                handlerReached = true;
+                                Assert.Equal(expected, context.CurrentToken);
+                                return Task.FromResult(true);
+                            },
+            CancellationToken.None
+        );
         Assert.True(response);
         Assert.True(handlerReached);
         Assert.Equal(1, context.UseCount);
@@ -41,16 +40,17 @@ public sealed class ConcurrencyBehaviorTests
         var context = new RecordingConcurrencyTokenContext();
         var behavior = new ConcurrencyBehavior<TestCommand, bool>(context);
         var handlerReached = false;
-
-        await Assert.ThrowsAsync<ValidationException>(() => behavior.Handle(
+        await Assert.ThrowsAsync<ValidationException>(
+            () => behavior.Handle(
             command,
             () =>
-            {
-                handlerReached = true;
-                return Task.FromResult(true);
-            },
-            CancellationToken.None));
-
+                            {
+                                handlerReached = true;
+                                return Task.FromResult(true);
+                            },
+            CancellationToken.None
+        )
+        );
         Assert.False(handlerReached);
         Assert.Equal(0, context.UseCount);
         Assert.Equal(0, context.ClearCount);
@@ -62,12 +62,13 @@ public sealed class ConcurrencyBehaviorTests
         var command = new TestCommand(Convert.ToBase64String(new byte[8]));
         var context = new RecordingConcurrencyTokenContext();
         var behavior = new ConcurrencyBehavior<TestCommand, bool>(context);
-
-        await Assert.ThrowsAsync<InvalidOperationException>(() => behavior.Handle(
+        await Assert.ThrowsAsync<InvalidOperationException>(
+            () => behavior.Handle(
             command,
             () => throw new InvalidOperationException("Handler failed."),
-            CancellationToken.None));
-
+            CancellationToken.None
+        )
+        );
         Assert.Equal(1, context.UseCount);
         Assert.Equal(1, context.ClearCount);
         Assert.Null(context.CurrentToken);
@@ -77,9 +78,23 @@ public sealed class ConcurrencyBehaviorTests
 
     private sealed class RecordingConcurrencyTokenContext : IConcurrencyTokenContext
     {
-        public byte[]? CurrentToken { get; private set; }
-        public int UseCount { get; private set; }
-        public int ClearCount { get; private set; }
+        public byte[]? CurrentToken
+        {
+            get;
+            private set;
+        }
+
+        public int UseCount
+        {
+            get;
+            private set;
+        }
+
+        public int ClearCount
+        {
+            get;
+            private set;
+        }
 
         public void UseExpectedRowVersion(byte[] rowVersion)
         {

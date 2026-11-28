@@ -20,21 +20,26 @@ public sealed class AuthController(ISender sender) : ControllerBase
         CancellationToken cancellationToken) =>
         (await sender.Send(
             new LoginCommand(request.Email, request.Password),
-            cancellationToken)).ToActionResult(this);
+            cancellationToken))
+.ToActionResult(this);
 
     [HttpPost("refresh")]
     public async Task<IActionResult> Refresh(
         RefreshTokenRequest request,
-        CancellationToken cancellationToken) =>
-        (await sender.Send(
-            new RefreshTokenCommand(request.RefreshToken),
-            cancellationToken)).ToActionResult(this);
+        CancellationToken cancellationToken
+    ) =>
+                (await sender.Send(
+                    new RefreshTokenCommand(request.RefreshToken),
+                    cancellationToken))
+        .ToActionResult(this);
 
     [HttpPost("logout")]
     public async Task<IActionResult> Logout(
         LogoutRequest request,
-        CancellationToken cancellationToken) =>
-        (await sender.Send(
-            new LogoutCommand(request.RefreshToken),
-            cancellationToken)).ToActionResult(this);
+        CancellationToken cancellationToken
+    ) =>
+                (await sender.Send(
+                    new LogoutCommand(request.RefreshToken),
+                    cancellationToken))
+.ToActionResult(this);
 }

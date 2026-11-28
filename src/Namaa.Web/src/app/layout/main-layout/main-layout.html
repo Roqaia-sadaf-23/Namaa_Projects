@@ -1,21 +1,37 @@
-<div class="app-layout" dir="rtl">
-  <aside class="sidebar">
-    <h2>نماء Projects</h2>
+<div class="app-shell" [class.sidebar-collapsed]="sidebarCollapsed()">
+  <div
+    class="sidebar-region"
+    [class.mobile-open]="mobileSidebarOpen()"
+    [attr.aria-hidden]="isMobile() && !mobileSidebarOpen() ? 'true' : null"
+    [attr.inert]="isMobile() && !mobileSidebarOpen() ? '' : null"
+  >
+    <app-sidebar
+      [collapsed]="sidebarCollapsed()"
+      [mobileOpen]="mobileSidebarOpen()"
+      (navigationSelected)="closeMobileSidebar()"
+      (closeRequested)="closeMobileSidebar()"
+    />
+  </div>
 
-    <nav aria-label="القائمة الرئيسية">
-      <a routerLink="/dashboard" routerLinkActive="active"> لوحة التحكم </a>
+  @if (mobileSidebarOpen()) {
+    <button
+      class="sidebar-backdrop"
+      type="button"
+      [attr.aria-label]="language.translate('common.close')"
+      (click)="closeMobileSidebar()"
+    ></button>
+  }
 
-      <a routerLink="/projects" routerLinkActive="active"> إدارة المشاريع </a>
-    </nav>
-  </aside>
+  <div class="workspace">
+    <app-header
+      [sidebarCollapsed]="sidebarCollapsed()"
+      [mobileSidebarOpen]="mobileSidebarOpen()"
+      [isMobile]="isMobile()"
+      (menuToggle)="toggleSidebar()"
+    />
 
-  <main class="main-content">
-    <header class="topbar">
-      <h3>نظام نماء لإدارة الأعمال</h3>
-    </header>
-
-    <section class="page-content">
+    <main id="main-content" class="main-content" tabindex="-1">
       <router-outlet />
-    </section>
-  </main>
+    </main>
+  </div>
 </div>

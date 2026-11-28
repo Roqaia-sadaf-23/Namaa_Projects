@@ -4,7 +4,10 @@ namespace Namaa.Api.Authorization;
 
 public static class AuthorizationPolicyRoleMap
 {
-    public static IReadOnlyList<string> PolicyNames { get; } =
+    public static IReadOnlyList<string> PolicyNames
+    {
+        get;
+    } =
     [
         AuthorizationPolicies.CanManageProjects,
         AuthorizationPolicies.CanManageCrmSales,
@@ -39,6 +42,7 @@ public static class AuthorizationPolicyRoleMap
         _ => throw new ArgumentOutOfRangeException(
             nameof(policyName),
             policyName,
-            "The authorization policy is not registered in the role map.")
+            "The authorization policy is not registered in the role map."
+        )
     };
 }

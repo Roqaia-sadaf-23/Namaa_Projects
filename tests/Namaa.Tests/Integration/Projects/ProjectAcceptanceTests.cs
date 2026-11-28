@@ -14,7 +14,9 @@ public sealed class ProjectAcceptanceTests(NamaaApiFixture fixture)
     {
         using var client = await fixture.CreateAuthenticatedClientAsync();
         var projectCode = NamaaApiFixture.NewCode("PRJ");
-        using var response = await client.PostAsJsonAsync("/api/projects", new
+        using var response = await client.PostAsJsonAsync(
+            "/api/projects",
+            new
         {
             fixture.CustomerId,
             ProjectCode = projectCode,
@@ -27,24 +29,27 @@ public sealed class ProjectAcceptanceTests(NamaaApiFixture fixture)
             StartDate = (DateTime?)null,
             EndDate = (DateTime?)null,
             CreatedByUserId = long.MaxValue
-        });
-
+        }
+        );
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         var dto = (await response.Content.ReadFromJsonAsync<ProjectDto>())!;
         Assert.Equal(fixture.ActiveUserId, dto.CreatedByUserId);
         Assert.NotEqual(long.MaxValue, dto.CreatedByUserId);
-
-        await fixture.WithDbContextAsync(async db =>
-        {
-            var persisted = await db.Projects.AsNoTracking().SingleAsync(project => project.Id == dto.Id);
-            var audit = await db.AuditLogs.AsNoTracking().SingleAsync(log =>
-                log.EntityType == "Project" &&
-                log.Action == "Project.Created" &&
-                log.EntityId == dto.Id);
-            Assert.Equal(projectCode, persisted.ProjectCode);
-            Assert.Equal(fixture.ActiveUserId, persisted.CreatedByUserId);
-            Assert.Equal(fixture.ActiveUserId, audit.UserId);
-        });
+        await fixture.WithDbContextAsync(
+            async db =>
+                        {
+                            var persisted = await db.Projects.AsNoTracking().SingleAsync(project => project.Id == dto.Id);
+                            var audit = await db.AuditLogs.AsNoTracking().SingleAsync(
+                                log =>
+                                                log.EntityType == "Project" &&
+                                                log.Action == "Project.Created" &&
+                                                log.EntityId == dto.Id
+                            );
+                            Assert.Equal(projectCode, persisted.ProjectCode);
+                            Assert.Equal(fixture.ActiveUserId, persisted.CreatedByUserId);
+                            Assert.Equal(fixture.ActiveUserId, audit.UserId);
+                        }
+        );
     }
 
     [Fact]
@@ -52,7 +57,6 @@ public sealed class ProjectAcceptanceTests(NamaaApiFixture fixture)
     {
         var project = await fixture.SeedProjectAsync("Original project");
         using var client = await fixture.CreateAuthenticatedClientAsync();
-
         var original = await client.GetFromJsonAsync<ProjectDto>($"/api/projects/{project.Id}");
         var firstUpdate = new
         {
@@ -69,8 +73,9 @@ public sealed class ProjectAcceptanceTests(NamaaApiFixture fixture)
         Assert.Equal(HttpStatusCode.OK, acceptedResponse.StatusCode);
         var accepted = (await acceptedResponse.Content.ReadFromJsonAsync<ProjectDto>())!;
         Assert.NotEqual(original.RowVersion, accepted.RowVersion);
-
-        using var staleResponse = await client.PutAsJsonAsync($"/api/projects/{project.Id}", new
+        using var staleResponse = await client.PutAsJsonAsync(
+            $"/api/projects/{project.Id}",
+            new
         {
             Name = "Rejected stale project update",
             BudgetAmount = original.BudgetAmount,
@@ -80,16 +85,20 @@ public sealed class ProjectAcceptanceTests(NamaaApiFixture fixture)
             original.EndDate,
             original.ProjectManagerId,
             original.RowVersion
-        });
+        }
+        );
         Assert.Equal(HttpStatusCode.Conflict, staleResponse.StatusCode);
-
         var current = await client.GetFromJsonAsync<ProjectDto>($"/api/projects/{project.Id}");
         Assert.Equal("Accepted project update", current!.Name);
         Assert.Equal(accepted.RowVersion, current.RowVersion);
-        var auditCount = await fixture.WithDbContextAsync(db => db.AuditLogs.CountAsync(log =>
-            log.EntityType == "Project" &&
-            log.Action == "Project.Updated" &&
-            log.EntityId == project.Id));
+        var auditCount = await fixture.WithDbContextAsync(
+            db => db.AuditLogs.CountAsync(
+            log =>
+                            log.EntityType == "Project" &&
+                            log.Action == "Project.Updated" &&
+                            log.EntityId == project.Id
+        )
+        );
         Assert.Equal(1, auditCount);
     }
 
@@ -99,21 +108,24 @@ public sealed class ProjectAcceptanceTests(NamaaApiFixture fixture)
         using var client = await fixture.CreateAuthenticatedClientAsync();
         var code = NamaaApiFixture.NewCode("BAD");
         var before = await fixture.WithDbContextAsync(db => db.AuditLogs.CountAsync());
-
-        using var response = await client.PostAsJsonAsync("/api/projects", new
+        using var response = await client.PostAsJsonAsync(
+            "/api/projects",
+            new
         {
             fixture.CustomerId,
             ProjectCode = code,
             Name = "",
             BudgetAmount = 10m
-        });
-
+        }
+        );
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        await fixture.WithDbContextAsync(async db =>
-        {
-            Assert.False(await db.Projects.AnyAsync(project => project.ProjectCode == code));
-            Assert.Equal(before, await db.AuditLogs.CountAsync());
-        });
+        await fixture.WithDbContextAsync(
+            async db =>
+                        {
+                            Assert.False(await db.Projects.AnyAsync(project => project.ProjectCode == code));
+                            Assert.Equal(before, await db.AuditLogs.CountAsync());
+                        }
+        );
     }
 
     [Fact]
@@ -122,16 +134,17 @@ public sealed class ProjectAcceptanceTests(NamaaApiFixture fixture)
         var project = await fixture.SeedProjectAsync("RowVersion baseline");
         using var client = await fixture.CreateAuthenticatedClientAsync();
         var invalidTokens = new[]
-        {
+                        {
             "not-base64",
             Convert.ToBase64String(new byte[1]),
             Convert.ToBase64String(new byte[7]),
             Convert.ToBase64String(new byte[9])
         };
-
         foreach (var token in invalidTokens)
         {
-            using var response = await client.PutAsJsonAsync($"/api/projects/{project.Id}", new
+            using var response = await client.PutAsJsonAsync(
+                $"/api/projects/{project.Id}",
+                new
             {
                 Name = "Must not persist",
                 BudgetAmount = 1m,
@@ -141,16 +154,20 @@ public sealed class ProjectAcceptanceTests(NamaaApiFixture fixture)
                 EndDate = (DateTime?)null,
                 ProjectManagerId = (long?)null,
                 RowVersion = token
-            });
+            }
+            );
             Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         }
-
-        await fixture.WithDbContextAsync(async db =>
-        {
-            var current = await db.Projects.AsNoTracking().SingleAsync(item => item.Id == project.Id);
-            Assert.Equal("RowVersion baseline", current.Name);
-            Assert.False(await db.AuditLogs.AnyAsync(log =>
-                log.EntityId == project.Id && log.Action == "Project.Updated"));
-        });
+        await fixture.WithDbContextAsync(
+            async db =>
+                        {
+                            var current = await db.Projects.AsNoTracking().SingleAsync(item => item.Id == project.Id);
+                            Assert.Equal("RowVersion baseline", current.Name);
+                            Assert.False(
+                                await db.AuditLogs.AnyAsync(log =>
+                                                log.EntityId == project.Id && log.Action == "Project.Updated")
+                            );
+                        }
+        );
     }
 }

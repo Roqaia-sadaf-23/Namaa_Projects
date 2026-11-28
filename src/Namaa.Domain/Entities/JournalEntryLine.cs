@@ -15,7 +15,8 @@ public class JournalEntryLine
         long? branchId,
         long? costCenterId,
         long? projectId,
-        string? description)
+        string? description
+    )
     {
         JournalEntry = journalEntry ?? throw new ArgumentNullException(nameof(journalEntry));
         LineNumber = DomainGuard.Positive(lineNumber, nameof(lineNumber));
@@ -32,22 +33,95 @@ public class JournalEntryLine
         Description = description;
     }
 
-    public long Id { get; private set; }
-    public long JournalEntryId { get; private set; }
-    public short LineNumber { get; private set; }
-    public long AccountId { get; private set; }
-    public long? BranchId { get; private set; }
-    public long? CostCenterId { get; private set; }
-    public long? ProjectId { get; private set; }
-    public string? Description { get; private set; }
-    public decimal Debit { get; private set; }
-    public decimal Credit { get; private set; }
+    public long Id
+    {
+        get;
+        private set;
+    }
 
-    public JournalEntry JournalEntry { get; private set; } = null!;
-    public Account Account { get; private set; } = null!;
-    public Branch? Branch { get; private set; }
-    public CostCenter? CostCenter { get; private set; }
-    public Project? Project { get; private set; }
+    public long JournalEntryId
+    {
+        get;
+        private set;
+    }
+
+    public short LineNumber
+    {
+        get;
+        private set;
+    }
+
+    public long AccountId
+    {
+        get;
+        private set;
+    }
+
+    public long? BranchId
+    {
+        get;
+        private set;
+    }
+
+    public long? CostCenterId
+    {
+        get;
+        private set;
+    }
+
+    public long? ProjectId
+    {
+        get;
+        private set;
+    }
+
+    public string? Description
+    {
+        get;
+        private set;
+    }
+
+    public decimal Debit
+    {
+        get;
+        private set;
+    }
+
+    public decimal Credit
+    {
+        get;
+        private set;
+    }
+
+    public JournalEntry JournalEntry
+    {
+        get;
+        private set;
+    } = null!;
+
+    public Account Account
+    {
+        get;
+        private set;
+    } = null!;
+
+    public Branch? Branch
+    {
+        get;
+        private set;
+    }
+
+    public CostCenter? CostCenter
+    {
+        get;
+        private set;
+    }
+
+    public Project? Project
+    {
+        get;
+        private set;
+    }
 
     internal static JournalEntryLine Create(
         JournalEntry journalEntry,
@@ -58,8 +132,9 @@ public class JournalEntryLine
         long? branchId,
         long? costCenterId,
         long? projectId,
-        string? description) =>
-        new(journalEntry, lineNumber, accountId, debit, credit, branchId, costCenterId, projectId, description);
+        string? description
+    ) =>
+                new(journalEntry, lineNumber, accountId, debit, credit, branchId, costCenterId, projectId, description);
 
     private static void ValidateDebitAndCredit(decimal debit, decimal credit)
     {

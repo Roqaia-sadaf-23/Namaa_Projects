@@ -14,37 +14,35 @@ public sealed class CreateProjectFileCommandHandler(
     IProjectRepository projectRepository,
     IUserRepository userRepository,
     ICurrentUser currentUser,
-    IApplicationDbContext dbContext)
+    IApplicationDbContext dbContext
+)
     : IRequestHandler<CreateProjectFileCommand, Result<ProjectFileDto>>
 {
     public async Task<Result<ProjectFileDto>> Handle(
         CreateProjectFileCommand request,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         if (!currentUser.IsAuthenticated || currentUser.UserId is not long actorUserId)
             return Result.Failure<ProjectFileDto>(ApplicationErrors.Unauthenticated);
-
         if (await projectRepository.FindByIdAsync(
-                request.ProjectId,
-                cancellationToken) is null)
+                                request.ProjectId,
+                                cancellationToken) is null)
         {
             return Result.Failure<ProjectFileDto>(ProjectFileErrors.ProjectNotFound);
         }
-
         if (!await userRepository.ExistsByIdAsync(
-                actorUserId,
-                cancellationToken))
+                                actorUserId,
+                                cancellationToken))
         {
             return Result.Failure<ProjectFileDto>(ProjectFileErrors.UploadedByUserNotFound);
         }
-
         if (await projectFileRepository.ExistsByStorageKeyAsync(
-                request.StorageKey,
-                cancellationToken))
+                                request.StorageKey,
+                                cancellationToken))
         {
             return Result.Failure<ProjectFileDto>(ProjectFileErrors.DuplicateStorageKey);
         }
-
         var file = ProjectFile.Create(
             request.ProjectId,
             actorUserId,
@@ -53,11 +51,10 @@ public sealed class CreateProjectFileCommandHandler(
             request.FileSizeBytes,
             request.ContentType,
             request.Description,
-            request.UploadedAt);
-
+            request.UploadedAt
+        );
         await projectFileRepository.AddAsync(file, cancellationToken);
         await dbContext.SaveChangesAsync(cancellationToken);
-
         return Result.Success(ProjectFileDto.FromEntity(file));
     }
 }

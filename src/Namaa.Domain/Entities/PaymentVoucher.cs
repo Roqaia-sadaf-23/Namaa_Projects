@@ -18,7 +18,8 @@ public class PaymentVoucher
         string? beneficiaryName,
         long? projectId,
         string? referenceNumber,
-        string? notes)
+        string? notes
+    )
     {
         VoucherNumber = DomainGuard.Required(voucherNumber, nameof(voucherNumber));
         VoucherDate = voucherDate;
@@ -37,28 +38,132 @@ public class PaymentVoucher
         CreatedAt = DateTime.Now;
     }
 
-    public long Id { get; private set; }
-    public string VoucherNumber { get; private set; } = string.Empty;
-    public long? SupplierId { get; private set; }
-    public string? BeneficiaryName { get; private set; }
-    public long? ProjectId { get; private set; }
-    public DateTime VoucherDate { get; private set; }
-    public string PaymentMethod { get; private set; } = string.Empty;
-    public decimal Amount { get; private set; }
-    public string? ReferenceNumber { get; private set; }
-    public string Status { get; private set; } = string.Empty;
-    public string? Notes { get; private set; }
-    public long PaidByUserId { get; private set; }
-    public long? PostedByUserId { get; private set; }
-    public DateTime? PostedAt { get; private set; }
-    public DateTime CreatedAt { get; private set; }
-    public DateTime? UpdatedAt { get; private set; }
-    public byte[] RowVersion { get; private set; } = Array.Empty<byte>();
+    public long Id
+    {
+        get;
+        private set;
+    }
 
-    public Supplier? Supplier { get; private set; }
-    public Project? Project { get; private set; }
-    public User PaidByUser { get; private set; } = null!;
-    public User? PostedByUser { get; private set; }
+    public string VoucherNumber
+    {
+        get;
+        private set;
+    } = string.Empty;
+
+    public long? SupplierId
+    {
+        get;
+        private set;
+    }
+
+    public string? BeneficiaryName
+    {
+        get;
+        private set;
+    }
+
+    public long? ProjectId
+    {
+        get;
+        private set;
+    }
+
+    public DateTime VoucherDate
+    {
+        get;
+        private set;
+    }
+
+    public string PaymentMethod
+    {
+        get;
+        private set;
+    } = string.Empty;
+
+    public decimal Amount
+    {
+        get;
+        private set;
+    }
+
+    public string? ReferenceNumber
+    {
+        get;
+        private set;
+    }
+
+    public string Status
+    {
+        get;
+        private set;
+    } = string.Empty;
+
+    public string? Notes
+    {
+        get;
+        private set;
+    }
+
+    public long PaidByUserId
+    {
+        get;
+        private set;
+    }
+
+    public long? PostedByUserId
+    {
+        get;
+        private set;
+    }
+
+    public DateTime? PostedAt
+    {
+        get;
+        private set;
+    }
+
+    public DateTime CreatedAt
+    {
+        get;
+        private set;
+    }
+
+    public DateTime? UpdatedAt
+    {
+        get;
+        private set;
+    }
+
+    public byte[] RowVersion
+    {
+        get;
+        private set;
+    } = Array.Empty<byte>();
+
+    public Supplier? Supplier
+    {
+        get;
+        private set;
+    }
+
+    public Project? Project
+    {
+        get;
+        private set;
+    }
+
+    public User PaidByUser
+    {
+        get;
+        private set;
+    } = null!;
+
+    public User? PostedByUser
+    {
+        get;
+        private set;
+    }
+
     public IReadOnlyCollection<PaymentVoucherAllocation> Allocations => _allocations;
 
     public static PaymentVoucher Create(
@@ -71,9 +176,20 @@ public class PaymentVoucher
         string? beneficiaryName = null,
         long? projectId = null,
         string? referenceNumber = null,
-        string? notes = null) =>
-        new(voucherNumber, voucherDate, paymentMethod, amount, paidByUserId,
-            supplierId, beneficiaryName, projectId, referenceNumber, notes);
+        string? notes = null
+    ) =>
+                new(
+                    voucherNumber,
+                    voucherDate,
+                    paymentMethod,
+                    amount,
+                    paidByUserId,
+                    supplierId,
+                    beneficiaryName,
+                    projectId,
+                    referenceNumber,
+                    notes
+                );
 
     public PaymentVoucherAllocation AddAllocation(long purchaseInvoiceId, decimal allocatedAmount)
     {
@@ -99,7 +215,8 @@ public class PaymentVoucher
         string? beneficiaryName = null,
         long? projectId = null,
         string? referenceNumber = null,
-        string? notes = null)
+        string? notes = null
+    )
     {
         DomainGuard.OptionalPositive(supplierId, nameof(supplierId));
         DomainGuard.OptionalPositive(projectId, nameof(projectId));
@@ -132,8 +249,8 @@ public class PaymentVoucher
     }
 
     private static string ValidatePaymentMethod(string paymentMethod) =>
-        DomainGuard.OneOf(
-            paymentMethod, nameof(paymentMethod), "Cash", "BankTransfer", "Card", "Cheque", "Other");
+                DomainGuard.OneOf(
+                    paymentMethod, nameof(paymentMethod), "Cash", "BankTransfer", "Card", "Cheque", "Other");
 
     private static void EnsureBeneficiary(long? supplierId, string? beneficiaryName)
     {

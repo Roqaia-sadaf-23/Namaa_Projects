@@ -11,13 +11,14 @@ public sealed class GetProjectsQueryHandler(
 {
     public async Task<Result<IReadOnlyList<ProjectDto>>> Handle(
         GetProjectsQuery request,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         var projects = await projectRepository.GetAllAsync(cancellationToken);
-
         return Result.Success<IReadOnlyList<ProjectDto>>(
             projects
-                .Select(ProjectDto.FromEntity)
-                .ToArray());
+                                .Select(ProjectDto.FromEntity)
+                                .ToArray()
+        );
     }
 }

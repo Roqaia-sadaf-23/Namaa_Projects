@@ -13,7 +13,8 @@ public class ProjectStage
         string status,
         string? description,
         DateTime? startDate,
-        DateTime? endDate)
+        DateTime? endDate
+    )
     {
         ProjectId = DomainGuard.Positive(projectId, nameof(projectId));
         Name = DomainGuard.Required(name, nameof(name));
@@ -26,19 +27,77 @@ public class ProjectStage
         CreatedAt = DateTime.Now;
     }
 
-    public long Id { get; private set; }
-    public long ProjectId { get; private set; }
-    public string Name { get; private set; } = string.Empty;
-    public string? Description { get; private set; }
-    public int StageOrder { get; private set; }
-    public DateTime? StartDate { get; private set; }
-    public DateTime? EndDate { get; private set; }
-    public string Status { get; private set; } = string.Empty;
-    public decimal ProgressPercentage { get; private set; }
-    public DateTime CreatedAt { get; private set; }
+    public long Id
+    {
+        get;
+        private set;
+    }
 
-    public Project Project { get; private set; } = null!;
-    public ICollection<ProjectTask> Tasks { get; private set; } = new List<ProjectTask>();
+    public long ProjectId
+    {
+        get;
+        private set;
+    }
+
+    public string Name
+    {
+        get;
+        private set;
+    } = string.Empty;
+
+    public string? Description
+    {
+        get;
+        private set;
+    }
+
+    public int StageOrder
+    {
+        get;
+        private set;
+    }
+
+    public DateTime? StartDate
+    {
+        get;
+        private set;
+    }
+
+    public DateTime? EndDate
+    {
+        get;
+        private set;
+    }
+
+    public string Status
+    {
+        get;
+        private set;
+    } = string.Empty;
+
+    public decimal ProgressPercentage
+    {
+        get;
+        private set;
+    }
+
+    public DateTime CreatedAt
+    {
+        get;
+        private set;
+    }
+
+    public Project Project
+    {
+        get;
+        private set;
+    } = null!;
+
+    public ICollection<ProjectTask> Tasks
+    {
+        get;
+        private set;
+    } = new List<ProjectTask>();
 
     public static ProjectStage Create(
         long projectId,
@@ -47,8 +106,9 @@ public class ProjectStage
         string status,
         string? description = null,
         DateTime? startDate = null,
-        DateTime? endDate = null) =>
-        new(projectId, name, stageOrder, status, description, startDate, endDate);
+        DateTime? endDate = null
+    ) =>
+                new(projectId, name, stageOrder, status, description, startDate, endDate);
 
     public void Update(
         string name,
@@ -57,7 +117,8 @@ public class ProjectStage
         decimal progressPercentage,
         string? description = null,
         DateTime? startDate = null,
-        DateTime? endDate = null)
+        DateTime? endDate = null
+    )
     {
         var validatedName = DomainGuard.Required(name, nameof(name));
         var validatedOrder = DomainGuard.NonNegative(stageOrder, nameof(stageOrder));

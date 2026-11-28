@@ -115,10 +115,13 @@ internal static class AuditCommandCatalog
             [typeof(ChangeProjectStatusCommand)] = Define(
                 AuditEntities.Project,
                 AuditActions.StatusChanged,
-                request => JsonSerializer.Serialize(new
+                request => JsonSerializer.Serialize(
+                    new
                 {
                     status = ((ChangeProjectStatusCommand)request).Status.ToString()
-                })),
+                }
+                )
+            ),
             [typeof(CreateProjectCommand)] = Define(AuditEntities.Project, AuditActions.Created),
             [typeof(UpdateProjectCommand)] = Define(AuditEntities.Project, AuditActions.Updated),
             [typeof(CreateProjectStageCommand)] = Define(AuditEntities.ProjectStage, AuditActions.Created),
@@ -149,27 +152,33 @@ internal static class AuditCommandCatalog
             [typeof(UpdateUserCommand)] = Define(
                 AuditEntities.User,
                 AuditActions.Updated,
-                request => JsonSerializer.Serialize(new
+                request => JsonSerializer.Serialize(
+                    new
                 {
                     roleId = ((UpdateUserCommand)request).RoleId,
                     isActive = ((UpdateUserCommand)request).IsActive
-                }))
+                }
+                )
+            )
         };
 
     public static bool TryGet(Type commandType, out AuditDefinition definition) =>
-        Definitions.TryGetValue(commandType, out definition!);
+                Definitions.TryGetValue(commandType, out definition!);
 
     private static AuditDefinition Define(
         string entityType,
         string operation,
-        Func<object, string?>? newValuesFactory = null) =>
-        new(
-            AuditActions.For(entityType, operation),
-            entityType,
-            newValuesFactory ?? (_ => null));
+        Func<object, string?>? newValuesFactory = null
+    ) =>
+                new(
+                    AuditActions.For(entityType, operation),
+                    entityType,
+                    newValuesFactory ?? (_ => null)
+                );
 }
 
 internal sealed record AuditDefinition(
     string Action,
     string EntityType,
-    Func<object, string?> NewValuesFactory);
+    Func<object, string?> NewValuesFactory
+);

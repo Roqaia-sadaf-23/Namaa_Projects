@@ -9,12 +9,14 @@ namespace Namaa.Application.ProjectTasks.Queries.GetProjectTasks;
 public sealed class GetProjectTasksQueryHandler(
     IProjectTaskRepository projectTaskRepository,
     IProjectRepository projectRepository,
-    IProjectStageRepository projectStageRepository)
+    IProjectStageRepository projectStageRepository
+)
     : IRequestHandler<GetProjectTasksQuery, Result<IReadOnlyList<ProjectTaskDto>>>
 {
     public async Task<Result<IReadOnlyList<ProjectTaskDto>>> Handle(
         GetProjectTasksQuery request,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         if (await projectRepository.FindByIdAsync(
                 request.ProjectId,
@@ -23,35 +25,33 @@ public sealed class GetProjectTasksQueryHandler(
             return Result.Failure<IReadOnlyList<ProjectTaskDto>>(
                 ProjectTaskErrors.ProjectNotFound);
         }
-
         if (request.StageId.HasValue)
         {
             var stage = await projectStageRepository.FindByIdAsync(
                 request.ProjectId,
                 request.StageId.Value,
                 cancellationToken);
-
             if (stage is null)
             {
                 var stageExists = await projectStageRepository.ExistsByIdAsync(
                     request.StageId.Value,
                     cancellationToken);
-
                 return Result.Failure<IReadOnlyList<ProjectTaskDto>>(
                     stageExists
-                        ? ProjectTaskErrors.InvalidStageForProject
-                        : ProjectTaskErrors.StageNotFound);
+                                                        ? ProjectTaskErrors.InvalidStageForProject
+                                                        : ProjectTaskErrors.StageNotFound
+                );
             }
         }
-
         var tasks = await projectTaskRepository.GetByProjectIdAsync(
             request.ProjectId,
             request.StageId,
-            cancellationToken);
-
+            cancellationToken
+        );
         return Result.Success<IReadOnlyList<ProjectTaskDto>>(
             tasks
-                .Select(ProjectTaskDto.FromEntity)
-                .ToArray());
+                                .Select(ProjectTaskDto.FromEntity)
+                                .ToArray()
+        );
     }
 }

@@ -12,7 +12,8 @@ public class Account
         string accountType,
         bool isPostingAllowed,
         string? description,
-        long? parentAccountId)
+        long? parentAccountId
+    )
     {
         AccountCode = DomainGuard.Required(accountCode, nameof(accountCode));
         AccountName = DomainGuard.Required(accountName, nameof(accountName));
@@ -25,21 +26,89 @@ public class Account
         CreatedAt = DateTime.Now;
     }
 
-    public long Id { get; private set; }
-    public string AccountCode { get; private set; } = string.Empty;
-    public string AccountName { get; private set; } = string.Empty;
-    public long? ParentAccountId { get; private set; }
-    public string AccountType { get; private set; } = string.Empty;
-    public bool IsPostingAllowed { get; private set; }
-    public bool IsActive { get; private set; }
-    public string? Description { get; private set; }
-    public DateTime CreatedAt { get; private set; }
-    public DateTime? UpdatedAt { get; private set; }
-    public byte[] RowVersion { get; private set; } = Array.Empty<byte>();
+    public long Id
+    {
+        get;
+        private set;
+    }
 
-    public Account? ParentAccount { get; private set; }
-    public ICollection<Account> ChildAccounts { get; private set; } = new List<Account>();
-    public ICollection<JournalEntryLine> JournalEntryLines { get; private set; } = new List<JournalEntryLine>();
+    public string AccountCode
+    {
+        get;
+        private set;
+    } = string.Empty;
+
+    public string AccountName
+    {
+        get;
+        private set;
+    } = string.Empty;
+
+    public long? ParentAccountId
+    {
+        get;
+        private set;
+    }
+
+    public string AccountType
+    {
+        get;
+        private set;
+    } = string.Empty;
+
+    public bool IsPostingAllowed
+    {
+        get;
+        private set;
+    }
+
+    public bool IsActive
+    {
+        get;
+        private set;
+    }
+
+    public string? Description
+    {
+        get;
+        private set;
+    }
+
+    public DateTime CreatedAt
+    {
+        get;
+        private set;
+    }
+
+    public DateTime? UpdatedAt
+    {
+        get;
+        private set;
+    }
+
+    public byte[] RowVersion
+    {
+        get;
+        private set;
+    } = Array.Empty<byte>();
+
+    public Account? ParentAccount
+    {
+        get;
+        private set;
+    }
+
+    public ICollection<Account> ChildAccounts
+    {
+        get;
+        private set;
+    } = new List<Account>();
+
+    public ICollection<JournalEntryLine> JournalEntryLines
+    {
+        get;
+        private set;
+    } = new List<JournalEntryLine>();
 
     public static Account Create(
         string accountCode,
@@ -47,8 +116,9 @@ public class Account
         string accountType,
         bool isPostingAllowed = true,
         string? description = null,
-        long? parentAccountId = null) =>
-        new(accountCode, accountName, accountType, isPostingAllowed, description, parentAccountId);
+        long? parentAccountId = null
+    ) =>
+                new(accountCode, accountName, accountType, isPostingAllowed, description, parentAccountId);
 
     public void Update(string accountName, string accountType, bool isPostingAllowed, string? description = null)
     {
@@ -64,10 +134,8 @@ public class Account
     public void MoveUnder(long? parentAccountId)
     {
         DomainGuard.OptionalPositive(parentAccountId, nameof(parentAccountId));
-
         if (parentAccountId == Id && Id > 0)
             throw new InvalidOperationException("An account cannot be its own parent.");
-
         ParentAccountId = parentAccountId;
         UpdatedAt = DateTime.Now;
     }
@@ -85,5 +153,5 @@ public class Account
     }
 
     private static string ValidateAccountType(string accountType) =>
-        DomainGuard.OneOf(accountType, nameof(accountType), "Asset", "Liability", "Equity", "Revenue", "Expense");
+                DomainGuard.OneOf(accountType, nameof(accountType), "Asset", "Liability", "Equity", "Revenue", "Expense");
 }

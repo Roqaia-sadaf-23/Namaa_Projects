@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { LanguageService } from '../../../../core/i18n/language.service';
 
 interface Project {
   id: number;
@@ -16,6 +17,8 @@ interface Project {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Dashboard {
+  protected readonly language = inject(LanguageService);
+
   readonly projects = signal<Project[]>([
     {
       id: 1,
@@ -46,4 +49,12 @@ export class Dashboard {
   readonly completedProjects = computed(
     () => this.projects().filter((project) => project.status === 'Completed').length,
   );
+
+  private readonly numberFormatter = computed(
+    () => new Intl.NumberFormat(this.language.language() === 'ar' ? 'ar-SA' : 'en-US'),
+  );
+
+  protected formatNumber(value: number): string {
+    return this.numberFormatter().format(value);
+  }
 }

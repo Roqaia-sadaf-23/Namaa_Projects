@@ -8,4 +8,5 @@ public sealed record AddProjectMemberCommand(
     long ProjectId,
     long UserId,
     DateTime JoinedAt,
-    string? ProjectRole) : IRequest<Result<ProjectMemberDto>>;
+    string? ProjectRole
+) : IRequest<Result<ProjectMemberDto>>;

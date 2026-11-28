@@ -2,5 +2,8 @@ namespace Namaa.Application.Abstractions.Time;
 
 public interface IUtcClock
 {
-    DateTime UtcNow { get; }
+    DateTime UtcNow
+    {
+        get;
+    }
 }

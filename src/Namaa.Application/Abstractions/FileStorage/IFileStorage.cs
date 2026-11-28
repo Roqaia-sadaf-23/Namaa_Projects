@@ -6,19 +6,23 @@ public interface IFileStorage
         Stream content,
         string fileName,
         string? contentType,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken = default
+    );
 
     Task<Stream?> OpenReadAsync(
         string storageKey,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken = default
+    );
 
     Task<bool> ExistsAsync(
         string storageKey,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken = default
+    );
 
     Task DeleteAsync(
         string storageKey,
-        CancellationToken cancellationToken = default);
+                CancellationToken cancellationToken = default
+    );
 }
 
 public sealed record StoredFileResult(

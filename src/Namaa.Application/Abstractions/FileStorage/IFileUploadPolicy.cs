@@ -5,9 +5,16 @@ namespace Namaa.Application.Abstractions.FileStorage;
 public interface IFileUploadPolicy
 {
     Result<ValidatedFileUpload> Validate(
-        string fileName,
-        string? contentType,
-        long declaredSizeBytes);
+
+
+string fileName,
+
+
+string? contentType,
+
+
+long declaredSizeBytes
+);
 }
 
 public sealed record ValidatedFileUpload(

@@ -7,4 +7,5 @@ namespace Namaa.Application.Customers.Commands.CreateCustomer;
 public sealed record CreateCustomerCommand(
     string CustomerCode,
     string Name,
-    string CustomerType = "Company") : IRequest<Result<CustomerDto>>;
+    string CustomerType = "Company"
+) : IRequest<Result<CustomerDto>>;

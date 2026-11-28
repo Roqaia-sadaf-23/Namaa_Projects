@@ -22,22 +22,26 @@ public sealed class ProjectMembersController(ISender sender) : ControllerBase
     public async Task<IActionResult> Add(
         long projectId,
         AddProjectMemberRequest request,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         var command = new AddProjectMemberCommand(
             projectId,
             request.UserId,
             request.JoinedAt,
             request.ProjectRole);
-
         var result = await sender.Send(command, cancellationToken);
-
         return result.IsFailure
-            ? result.ToActionResult(this)
-            : CreatedAtAction(
-                nameof(GetById),
-                new { projectId, id = result.Value.Id },
-                result.Value);
+                            ? result.ToActionResult(this)
+                            : CreatedAtAction(
+                                nameof(GetById),
+                                new
+                                {
+                                    projectId,
+                                    id = result.Value.Id
+                                },
+                                result.Value
+                            );
     }
 
     [HttpGet]
@@ -46,12 +50,12 @@ public sealed class ProjectMembersController(ISender sender) : ControllerBase
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetAll(
         long projectId,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         var result = await sender.Send(
             new GetProjectMembersQuery(projectId),
             cancellationToken);
-
         return result.ToActionResult(this);
     }
 
@@ -62,12 +66,12 @@ public sealed class ProjectMembersController(ISender sender) : ControllerBase
     public async Task<IActionResult> GetById(
         long projectId,
         long id,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         var result = await sender.Send(
             new GetProjectMemberByIdQuery(projectId, id),
             cancellationToken);
-
         return result.ToActionResult(this);
     }
 
@@ -79,7 +83,8 @@ public sealed class ProjectMembersController(ISender sender) : ControllerBase
         long projectId,
         long id,
         UpdateProjectMemberRequest request,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         var result = await sender.Send(
             new UpdateProjectMemberCommand(
@@ -87,8 +92,8 @@ public sealed class ProjectMembersController(ISender sender) : ControllerBase
                 id,
                 request.ProjectRole,
                 request.LeftAt),
-            cancellationToken);
-
+            cancellationToken
+        );
         return result.ToActionResult(this);
     }
 }

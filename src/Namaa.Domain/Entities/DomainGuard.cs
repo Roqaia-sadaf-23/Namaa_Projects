@@ -6,7 +6,6 @@ internal static class DomainGuard
     {
         if (string.IsNullOrWhiteSpace(value))
             throw new ArgumentException("Value is required.", parameterName);
-
         return value;
     }
 
@@ -14,7 +13,6 @@ internal static class DomainGuard
     {
         if (value <= 0)
             throw new ArgumentOutOfRangeException(parameterName, "Value must be greater than zero.");
-
         return value;
     }
 
@@ -22,7 +20,6 @@ internal static class DomainGuard
     {
         if (value == 0)
             throw new ArgumentOutOfRangeException(parameterName, "Value must be greater than zero.");
-
         return value;
     }
 
@@ -30,7 +27,6 @@ internal static class DomainGuard
     {
         if (value <= 0)
             throw new ArgumentOutOfRangeException(parameterName, "Value must be greater than zero.");
-
         return value;
     }
 
@@ -38,7 +34,6 @@ internal static class DomainGuard
     {
         if (value < 0)
             throw new ArgumentOutOfRangeException(parameterName, "Value cannot be negative.");
-
         return value;
     }
 
@@ -46,7 +41,6 @@ internal static class DomainGuard
     {
         if (!value.HasValue || value.Value <= 0)
             throw new ArgumentOutOfRangeException(parameterName, "Value must be greater than zero.");
-
         return value.Value;
     }
 
@@ -54,7 +48,6 @@ internal static class DomainGuard
     {
         if (value <= 0)
             throw new ArgumentOutOfRangeException(parameterName, "Value must be greater than zero.");
-
         return value;
     }
 
@@ -62,7 +55,6 @@ internal static class DomainGuard
     {
         if (value < 0)
             throw new ArgumentOutOfRangeException(parameterName, "Value cannot be negative.");
-
         return value;
     }
 
@@ -70,26 +62,22 @@ internal static class DomainGuard
     {
         if (value is < 0 or > 100)
             throw new ArgumentOutOfRangeException(parameterName, "Value must be between zero and one hundred.");
-
         return value;
     }
 
     public static TEnum Defined<TEnum>(TEnum value, string parameterName)
-        where TEnum : struct, Enum
+                where TEnum : struct, Enum
     {
         if (!Enum.IsDefined(value))
             throw new ArgumentOutOfRangeException(parameterName, "Value is not defined.");
-
         return value;
     }
 
     public static string OneOf(string value, string parameterName, params string[] allowedValues)
     {
         Required(value, parameterName);
-
         if (!allowedValues.Contains(value, StringComparer.Ordinal))
             throw new ArgumentException($"Value must be one of: {string.Join(", ", allowedValues)}.", parameterName);
-
         return value;
     }
 

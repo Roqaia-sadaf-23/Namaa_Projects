@@ -12,7 +12,8 @@ public class ProjectStatusHistory
         string newStatus,
         long changedByUserId,
         string? reason,
-        DateTime changedAt)
+        DateTime changedAt
+    )
     {
         Project = project ?? throw new ArgumentNullException(nameof(project));
         OldStatus = oldStatus;
@@ -22,16 +23,59 @@ public class ProjectStatusHistory
         ChangedAt = changedAt;
     }
 
-    public long Id { get; private set; }
-    public long ProjectId { get; private set; }
-    public string? OldStatus { get; private set; }
-    public string NewStatus { get; private set; } = string.Empty;
-    public string? Reason { get; private set; }
-    public long ChangedByUserId { get; private set; }
-    public DateTime ChangedAt { get; private set; }
+    public long Id
+    {
+        get;
+        private set;
+    }
 
-    public Project Project { get; private set; } = null!;
-    public User ChangedByUser { get; private set; } = null!;
+    public long ProjectId
+    {
+        get;
+        private set;
+    }
+
+    public string? OldStatus
+    {
+        get;
+        private set;
+    }
+
+    public string NewStatus
+    {
+        get;
+        private set;
+    } = string.Empty;
+
+    public string? Reason
+    {
+        get;
+        private set;
+    }
+
+    public long ChangedByUserId
+    {
+        get;
+        private set;
+    }
+
+    public DateTime ChangedAt
+    {
+        get;
+        private set;
+    }
+
+    public Project Project
+    {
+        get;
+        private set;
+    } = null!;
+
+    public User ChangedByUser
+    {
+        get;
+        private set;
+    } = null!;
 
     internal static ProjectStatusHistory Create(
         Project project,
@@ -39,6 +83,7 @@ public class ProjectStatusHistory
         string newStatus,
         long changedByUserId,
         string? reason,
-        DateTime changedAt) =>
-        new(project, oldStatus, newStatus, changedByUserId, reason, changedAt);
+        DateTime changedAt
+    ) =>
+                new(project, oldStatus, newStatus, changedByUserId, reason, changedAt);
 }

@@ -9,17 +9,17 @@ public sealed class HttpContextCurrentUser(IHttpContextAccessor httpContextAcces
     private ClaimsPrincipal? Principal => httpContextAccessor.HttpContext?.User;
 
     public long? UserId => long.TryParse(
-        Principal?.FindFirstValue(ClaimTypes.NameIdentifier),
-        out var userId)
-            ? userId
-            : null;
+                Principal?.FindFirstValue(ClaimTypes.NameIdentifier),
+                out var userId)
+                    ? userId
+                    : null;
 
     public bool IsAuthenticated => Principal?.Identity?.IsAuthenticated == true;
 
     public IReadOnlyCollection<string> Roles => Principal?
-        .FindAll(ClaimTypes.Role)
-        .Select(claim => claim.Value)
-        .Where(role => !string.IsNullOrWhiteSpace(role))
+                .FindAll(ClaimTypes.Role)
+                .Select(claim => claim.Value)
+                .Where(role => !string.IsNullOrWhiteSpace(role))
         .Distinct(StringComparer.Ordinal)
         .ToArray() ?? [];
 }

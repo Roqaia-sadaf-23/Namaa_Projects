@@ -13,4 +13,3 @@ public sealed class GetRolesQueryHandler(IRoleRepository repository) : IRequestH
         return Result.Success<IReadOnlyList<RoleDto>>(entities.Select(RoleDto.FromEntity).ToList());
     }
 }
-

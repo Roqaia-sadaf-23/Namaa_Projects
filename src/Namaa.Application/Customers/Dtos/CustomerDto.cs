@@ -19,7 +19,8 @@ public sealed record CustomerDto(
     bool IsActive,
     DateTime CreatedAt,
     DateTime? UpdatedAt,
-    string RowVersion)
+    string RowVersion
+)
 {
     internal static CustomerDto FromEntity(Customer customer) =>
         new(
@@ -38,5 +39,6 @@ public sealed record CustomerDto(
             customer.IsActive,
             customer.CreatedAt,
             customer.UpdatedAt,
-            ConcurrencyToken.Encode(customer.RowVersion));
+            ConcurrencyToken.Encode(customer.RowVersion)
+        );
 }

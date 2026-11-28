@@ -17,40 +17,42 @@ public sealed class NotificationEventBehavior<TRequest, TResponse>(IPublisher pu
     public async Task<TResponse> Handle(
         TRequest request,
         RequestHandlerDelegate<TResponse> next,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         var response = await next();
-
         foreach (var notification in CreateNotifications(request, response))
             await publisher.Publish(notification, cancellationToken);
-
         return response;
     }
 
     private static IReadOnlyList<INotification> CreateNotifications(
         TRequest request,
-        TResponse response) =>
-        (request, response) switch
-        {
-            (CreateProjectTaskCommand, Result<ProjectTaskDto> result)
-                when result.IsSuccess && result.Value.AssignedToUserId is long recipientUserId =>
-                [new ProjectTaskAssignedNotificationEvent(
+        TResponse response
+    ) =>
+                (request, response) switch
+                {
+                    (CreateProjectTaskCommand, Result<ProjectTaskDto> result)
+                        when result.IsSuccess && result.Value.AssignedToUserId is long recipientUserId =>
+                        [new ProjectTaskAssignedNotificationEvent(
                     recipientUserId,
                     result.Value.Id,
                     result.Value.Title)],
 
-            (AddProjectMemberCommand, Result<ProjectMemberDto> result) when result.IsSuccess =>
-                [new ProjectMemberAddedNotificationEvent(
-                    result.Value.UserId,
-                    result.Value.Id,
-                    result.Value.ProjectId)],
+                    (AddProjectMemberCommand, Result<ProjectMemberDto> result) when result.IsSuccess =>
+                        [new ProjectMemberAddedNotificationEvent(
+                            result.Value.UserId,
+                            result.Value.Id,
+                            result.Value.ProjectId
+                        )],
 
-            (IssueInvoiceCommand, Result<InvoiceDto> result) when result.IsSuccess =>
-                [new InvoiceIssuedNotificationEvent(
-                    result.Value.CreatedByUserId,
-                    result.Value.Id,
-                    result.Value.InvoiceNumber)],
+                    (IssueInvoiceCommand, Result<InvoiceDto> result) when result.IsSuccess =>
+                        [new InvoiceIssuedNotificationEvent(
+                            result.Value.CreatedByUserId,
+                            result.Value.Id,
+                            result.Value.InvoiceNumber
+                        )],
 
-            _ => []
-        };
+                    _ => []
+                };
 }

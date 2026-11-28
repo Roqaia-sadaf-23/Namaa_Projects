@@ -11,7 +11,8 @@ public sealed class LogoutCommandHandler(
     IRefreshTokenRepository refreshTokenRepository,
     ITokenService tokenService,
     IUtcClock clock,
-    IApplicationDbContext dbContext)
+    IApplicationDbContext dbContext
+)
     : IRequestHandler<LogoutCommand, Result>
 {
     public async Task<Result> Handle(
@@ -20,18 +21,15 @@ public sealed class LogoutCommandHandler(
     {
         var tokenHash = tokenService.HashRefreshToken(request.RefreshToken);
         var refreshToken = await refreshTokenRepository.FindByTokenHashForUpdateAsync(
-            tokenHash,
-            cancellationToken);
-
+                            tokenHash,
+                            cancellationToken);
         if (refreshToken is null)
             return Result.Failure(AuthenticationErrors.InvalidRefreshToken);
-
         if (!refreshToken.RevokedAt.HasValue && refreshToken.ExpiresAt > clock.UtcNow)
         {
             refreshToken.Revoke(clock.UtcNow);
             await dbContext.SaveChangesAsync(cancellationToken);
         }
-
         return Result.Success();
     }
 }

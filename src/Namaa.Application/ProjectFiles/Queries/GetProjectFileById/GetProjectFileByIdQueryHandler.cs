@@ -12,15 +12,15 @@ public sealed class GetProjectFileByIdQueryHandler(
 {
     public async Task<Result<ProjectFileDto>> Handle(
         GetProjectFileByIdQuery request,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         var file = await projectFileRepository.FindByIdAsync(
             request.ProjectId,
             request.Id,
             cancellationToken);
-
         return file is null
-            ? Result.Failure<ProjectFileDto>(ProjectFileErrors.NotFound)
-            : Result.Success(ProjectFileDto.FromEntity(file));
+                            ? Result.Failure<ProjectFileDto>(ProjectFileErrors.NotFound)
+                            : Result.Success(ProjectFileDto.FromEntity(file));
     }
 }

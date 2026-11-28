@@ -19,7 +19,8 @@ public class ProjectTask
         long? assignedToUserId,
         long? parentTaskId,
         long? stageId,
-        string? taskType)
+        string? taskType
+    )
     {
         ProjectId = DomainGuard.Positive(projectId, nameof(projectId));
         CreatedByUserId = DomainGuard.Positive(createdByUserId, nameof(createdByUserId));
@@ -40,31 +41,149 @@ public class ProjectTask
         CreatedAt = DateTime.UtcNow;
     }
 
-    public long Id { get; private set; }
-    public long ProjectId { get; private set; }
-    public long? ParentTaskId { get; private set; }
-    public long? AssignedToUserId { get; private set; }
-    public string Title { get; private set; } = string.Empty;
-    public string? Description { get; private set; }
-    public ProjectTaskStatus Status { get; private set; }
-    public TaskPriority Priority { get; private set; }
-    public DateTime? StartDate { get; private set; }
-    public DateTime? DueDate { get; private set; }
-    public DateTime? CompletedAt { get; private set; }
-    public decimal ProgressPercentage { get; private set; }
-    public long CreatedByUserId { get; private set; }
-    public DateTime CreatedAt { get; private set; }
-    public DateTime? UpdatedAt { get; private set; }
-    public byte[] RowVersion { get; private set; } = Array.Empty<byte>();
-    public long? StageId { get; private set; }
-    public string? TaskType { get; private set; }
+    public long Id
+    {
+        get;
+        private set;
+    }
 
-    public Project Project { get; private set; } = null!;
-    public ProjectStage? Stage { get; private set; }
-    public ProjectTask? ParentTask { get; private set; }
-    public ICollection<ProjectTask> ChildTasks { get; private set; } = new List<ProjectTask>();
-    public User? AssignedToUser { get; private set; }
-    public User CreatedByUser { get; private set; } = null!;
+    public long ProjectId
+    {
+        get;
+        private set;
+    }
+
+    public long? ParentTaskId
+    {
+        get;
+        private set;
+    }
+
+    public long? AssignedToUserId
+    {
+        get;
+        private set;
+    }
+
+    public string Title
+    {
+        get;
+        private set;
+    } = string.Empty;
+
+    public string? Description
+    {
+        get;
+        private set;
+    }
+
+    public ProjectTaskStatus Status
+    {
+        get;
+        private set;
+    }
+
+    public TaskPriority Priority
+    {
+        get;
+        private set;
+    }
+
+    public DateTime? StartDate
+    {
+        get;
+        private set;
+    }
+
+    public DateTime? DueDate
+    {
+        get;
+        private set;
+    }
+
+    public DateTime? CompletedAt
+    {
+        get;
+        private set;
+    }
+
+    public decimal ProgressPercentage
+    {
+        get;
+        private set;
+    }
+
+    public long CreatedByUserId
+    {
+        get;
+        private set;
+    }
+
+    public DateTime CreatedAt
+    {
+        get;
+        private set;
+    }
+
+    public DateTime? UpdatedAt
+    {
+        get;
+        private set;
+    }
+
+    public byte[] RowVersion
+    {
+        get;
+        private set;
+    } = Array.Empty<byte>();
+
+    public long? StageId
+    {
+        get;
+        private set;
+    }
+
+    public string? TaskType
+    {
+        get;
+        private set;
+    }
+
+    public Project Project
+    {
+        get;
+        private set;
+    } = null!;
+
+    public ProjectStage? Stage
+    {
+        get;
+        private set;
+    }
+
+    public ProjectTask? ParentTask
+    {
+        get;
+        private set;
+    }
+
+    public ICollection<ProjectTask> ChildTasks
+    {
+        get;
+        private set;
+    } = new List<ProjectTask>();
+
+    public User? AssignedToUser
+    {
+        get;
+        private set;
+    }
+
+    public User CreatedByUser
+    {
+        get;
+        private set;
+    } = null!;
 
     public static ProjectTask Create(
         long projectId,
@@ -77,9 +196,21 @@ public class ProjectTask
         long? assignedToUserId = null,
         long? parentTaskId = null,
         long? stageId = null,
-        string? taskType = null) =>
-        new(projectId, title, createdByUserId, priority, description, startDate, dueDate,
-            assignedToUserId, parentTaskId, stageId, taskType);
+        string? taskType = null
+    ) =>
+                new(
+                    projectId,
+                    title,
+                    createdByUserId,
+                    priority,
+                    description,
+                    startDate,
+                    dueDate,
+                    assignedToUserId,
+                    parentTaskId,
+                    stageId,
+                    taskType
+                );
 
     public void Update(
         string title,
@@ -89,7 +220,8 @@ public class ProjectTask
         DateTime? dueDate = null,
         long? assignedToUserId = null,
         long? stageId = null,
-        string? taskType = null)
+        string? taskType = null
+    )
     {
         var validatedTitle = DomainGuard.Required(title, nameof(title));
         var validatedPriority = DomainGuard.Defined(priority, nameof(priority));
@@ -146,7 +278,7 @@ public class ProjectTask
     }
 
     private static string? ValidateTaskType(string? taskType) =>
-        taskType is null
-            ? null
-            : DomainGuard.OneOf(taskType, nameof(taskType), "Administrative", "Technical");
+                taskType is null
+                    ? null
+                    : DomainGuard.OneOf(taskType, nameof(taskType), "Administrative", "Technical");
 }

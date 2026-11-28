@@ -11,11 +11,11 @@ public sealed class CreateRoleCommandHandler(IRoleRepository repository, IApplic
 {
     public async Task<Result<RoleDto>> Handle(CreateRoleCommand request, CancellationToken cancellationToken)
     {
-        if (await repository.ExistsByNameAsync(request.Name, null, cancellationToken)) return Result.Failure<RoleDto>(RoleErrors.Duplicate);
+        if (await repository.ExistsByNameAsync(request.Name, null, cancellationToken))
+            return Result.Failure<RoleDto>(RoleErrors.Duplicate);
         var entity = Role.Create(request.Name, request.Description);
         await repository.AddAsync(entity, cancellationToken);
         await dbContext.SaveChangesAsync(cancellationToken);
         return Result.Success(RoleDto.FromEntity(entity));
     }
 }
-

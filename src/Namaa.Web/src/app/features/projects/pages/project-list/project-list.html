@@ -1,1 +1,63 @@
-<p>project-list works!</p>
+<div class="projects-page">
+  <header class="page-header">
+    <div>
+      <h1>{{ language.translate('page.projects.title') }}</h1>
+      <p>{{ language.translate('projects.description') }}</p>
+    </div>
+    <button type="button" (click)="loadProjects()">
+      {{ language.translate('projects.refresh') }}
+    </button>
+  </header>
+
+  <label class="search-box">
+    <span>{{ language.translate('projects.search.label') }}</span>
+    <input
+      type="search"
+      [value]="searchTerm()"
+      (input)="updateSearch($event)"
+      [attr.placeholder]="language.translate('projects.search.placeholder')"
+    />
+  </label>
+
+  @if (loading()) {
+    <p role="status">{{ language.translate('projects.loading') }}</p>
+  } @else if (error(); as errorKey) {
+    <div class="error" role="alert">
+      <p>{{ language.translate(errorKey) }}</p>
+      <button type="button" (click)="loadProjects()">
+        {{ language.translate('projects.retry') }}
+      </button>
+    </div>
+  } @else {
+    <div class="table-wrapper">
+      <table [attr.aria-label]="language.translate('projects.table.label')">
+        <thead>
+          <tr>
+            <th>{{ language.translate('projects.table.code') }}</th>
+            <th>{{ language.translate('projects.table.project') }}</th>
+            <th>{{ language.translate('projects.table.customerId') }}</th>
+            <th>{{ language.translate('projects.table.status') }}</th>
+            <th>{{ language.translate('projects.table.progress') }}</th>
+            <th>{{ language.translate('projects.table.budget') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (project of filteredProjects(); track project.id) {
+            <tr>
+              <td>{{ project.projectCode }}</td>
+              <td>{{ project.name }}</td>
+              <td>{{ formatInteger(project.customerId) }}</td>
+              <td>{{ statusLabel(project.status) }}</td>
+              <td>{{ formatPercentage(project.progressPercentage) }}</td>
+              <td>{{ formatCurrency(project.budgetAmount) }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6">{{ language.translate('projects.empty') }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

@@ -4,6 +4,9 @@ namespace Namaa.Application.ProjectStatusHistory.Queries.GetProjectStatusHistory
 
 public sealed class GetProjectStatusHistoryByIdQueryValidator : AbstractValidator<GetProjectStatusHistoryByIdQuery>
 {
-    public GetProjectStatusHistoryByIdQueryValidator() { RuleFor(x => x.ProjectId).GreaterThan(0); RuleFor(x => x.Id).GreaterThan(0); }
+    public GetProjectStatusHistoryByIdQueryValidator()
+    {
+        RuleFor(x => x.ProjectId).GreaterThan(0);
+        RuleFor(x => x.Id).GreaterThan(0);
+    }
 }
-

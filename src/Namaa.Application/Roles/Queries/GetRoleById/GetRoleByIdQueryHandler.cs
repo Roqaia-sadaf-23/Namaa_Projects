@@ -14,4 +14,3 @@ public sealed class GetRoleByIdQueryHandler(IRoleRepository repository) : IReque
         return entity is null ? Result.Failure<RoleDto>(RoleErrors.NotFound) : Result.Success(RoleDto.FromEntity(entity));
     }
 }
-

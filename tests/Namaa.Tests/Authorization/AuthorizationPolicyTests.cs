@@ -36,22 +36,24 @@ public sealed class AuthorizationPolicyTests
         services.AddNamaaAuthorization();
         await using var provider = services.BuildServiceProvider();
         var policyProvider = provider.GetRequiredService<IAuthorizationPolicyProvider>();
-
         foreach (var pair in expectedRoles)
         {
             var policy = await policyProvider.GetPolicyAsync(pair.Key);
-
             Assert.NotNull(policy);
-            Assert.Contains(policy.Requirements, requirement =>
-                requirement is DenyAnonymousAuthorizationRequirement);
+            Assert.Contains(
+                policy.Requirements,
+                requirement =>
+                                        requirement is DenyAnonymousAuthorizationRequirement
+            );
             var configuredRoles = policy.Requirements
-                .OfType<RolesAuthorizationRequirement>()
-                .SelectMany(requirement => requirement.AllowedRoles)
-                .OrderBy(role => role, StringComparer.Ordinal)
-                .ToArray();
+                                        .OfType<RolesAuthorizationRequirement>()
+                                        .SelectMany(requirement => requirement.AllowedRoles)
+                        .OrderBy(role => role, StringComparer.Ordinal)
+                        .ToArray();
             Assert.Equal(
                 pair.Value.OrderBy(role => role, StringComparer.Ordinal),
-                configuredRoles);
+                configuredRoles
+            );
         }
     }
 
@@ -60,10 +62,13 @@ public sealed class AuthorizationPolicyTests
     {
         Assert.Equal(7, RoleNames.All.Count);
         Assert.Equal(RoleNames.All.Count, RoleNames.All.Distinct(StringComparer.Ordinal).Count());
-        Assert.All(RoleNames.All, roleName =>
-        {
-            Assert.False(string.IsNullOrWhiteSpace(roleName));
-            Assert.True(roleName.Length <= 30);
-        });
+        Assert.All(
+            RoleNames.All,
+            roleName =>
+                        {
+                            Assert.False(string.IsNullOrWhiteSpace(roleName));
+                            Assert.True(roleName.Length <= 30);
+                        }
+        );
     }
 }

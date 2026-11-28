@@ -11,10 +11,19 @@ public sealed class UpdateSupplierCommandHandler(ISupplierRepository repository,
     public async Task<Result<SupplierDto>> Handle(UpdateSupplierCommand request, CancellationToken cancellationToken)
     {
         var entity = await repository.FindForUpdateAsync(request.Id, cancellationToken);
-        if (entity is null) return Result.Failure<SupplierDto>(SupplierErrors.NotFound);
-        entity.Update(request.Name, request.PhoneNumber, request.Email, request.Address, request.City, request.TaxNumber, request.CommercialRegister, request.Notes);
+        if (entity is null)
+            return Result.Failure<SupplierDto>(SupplierErrors.NotFound);
+        entity.Update(
+            request.Name,
+            request.PhoneNumber,
+            request.Email,
+            request.Address,
+            request.City,
+            request.TaxNumber,
+            request.CommercialRegister,
+            request.Notes
+        );
         await dbContext.SaveChangesAsync(cancellationToken);
         return Result.Success(SupplierDto.FromEntity(entity));
     }
 }
-

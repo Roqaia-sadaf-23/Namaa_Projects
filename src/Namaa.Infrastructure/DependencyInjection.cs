@@ -24,37 +24,38 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddInfrastructure(
         this IServiceCollection services,
-        IConfiguration configuration)
+        IConfiguration configuration
+    )
     {
         ArgumentNullException.ThrowIfNull(configuration);
-
         var connectionString = configuration.GetConnectionString("DefaultConnection");
-
         if (string.IsNullOrWhiteSpace(connectionString))
         {
             throw new InvalidOperationException(
                 "Connection string 'DefaultConnection' was not found.");
         }
-
         services.AddDbContext<NamaaDbContext>(options =>
-            options.UseSqlServer(connectionString));
+                            options.UseSqlServer(connectionString));
         services.AddScoped<IApplicationDbContext>(serviceProvider =>
-            serviceProvider.GetRequiredService<NamaaDbContext>());
+                            serviceProvider.GetRequiredService<NamaaDbContext>());
         services.AddScoped<IConcurrencyTokenContext>(serviceProvider =>
-            serviceProvider.GetRequiredService<NamaaDbContext>());
+                            serviceProvider.GetRequiredService<NamaaDbContext>());
         services.AddScoped<IAuditTrail, EfAuditTrail>();
         services.AddOptions<FileStorageOptions>()
-            .Bind(configuration.GetSection(FileStorageOptions.SectionName))
-            .Validate(
-                options => string.Equals(options.Provider, "Local", StringComparison.OrdinalIgnoreCase),
-                "Only the Local file-storage provider is currently supported.")
-            .Validate(
-                options => options.MaxFileSizeBytes > 0,
-                "FileStorage:MaxFileSizeBytes must be positive.")
-            .Validate(
-                options => string.IsNullOrWhiteSpace(options.LocalRoot) || Path.IsPathRooted(options.LocalRoot),
-                "FileStorage:LocalRoot must be an absolute path when configured.")
-            .ValidateOnStart();
+                            .Bind(configuration.GetSection(FileStorageOptions.SectionName))
+                .Validate(
+            options => string.Equals(options.Provider, "Local", StringComparison.OrdinalIgnoreCase),
+            "Only the Local file-storage provider is currently supported."
+        )
+                .Validate(
+            options => options.MaxFileSizeBytes > 0,
+            "FileStorage:MaxFileSizeBytes must be positive."
+        )
+                .Validate(
+            options => string.IsNullOrWhiteSpace(options.LocalRoot) || Path.IsPathRooted(options.LocalRoot),
+            "FileStorage:LocalRoot must be an absolute path when configured."
+        )
+                .ValidateOnStart();
         services.AddSingleton<IFileUploadPolicy, ConfiguredFileUploadPolicy>();
         services.AddSingleton<IFileStorage, LocalFileStorage>();
         services.AddScoped<INotificationWriter, EfNotificationWriter>();
@@ -86,42 +87,41 @@ public static class DependencyInjection
         services.AddScoped<IProjectTaskRepository, ProjectTaskRepository>();
         services.AddScoped<IQuotationRepository, QuotationRepository>();
         services.AddScoped<IUserRepository, UserRepository>();
-
         services.AddOptions<JwtOptions>()
-            .Bind(configuration.GetSection(JwtOptions.SectionName))
-            .Validate(options => !string.IsNullOrWhiteSpace(options.Issuer), "Jwt:Issuer is required.")
-            .Validate(options => !string.IsNullOrWhiteSpace(options.Audience), "Jwt:Audience is required.")
-            .Validate(
-                options => Encoding.UTF8.GetByteCount(options.SigningKey ?? string.Empty) >= 32,
-                "Jwt:SigningKey must contain at least 32 bytes.")
-            .Validate(options => options.AccessTokenMinutes > 0, "Jwt:AccessTokenMinutes must be positive.")
-            .Validate(options => options.RefreshTokenDays > 0, "Jwt:RefreshTokenDays must be positive.")
-            .ValidateOnStart();
-
+                            .Bind(configuration.GetSection(JwtOptions.SectionName))
+                .Validate(options => !string.IsNullOrWhiteSpace(options.Issuer), "Jwt:Issuer is required.")
+                .Validate(options => !string.IsNullOrWhiteSpace(options.Audience), "Jwt:Audience is required.")
+                .Validate(
+            options => Encoding.UTF8.GetByteCount(options.SigningKey ?? string.Empty) >= 32,
+            "Jwt:SigningKey must contain at least 32 bytes."
+        )
+                .Validate(options => options.AccessTokenMinutes > 0, "Jwt:AccessTokenMinutes must be positive.")
+                .Validate(options => options.RefreshTokenDays > 0, "Jwt:RefreshTokenDays must be positive.")
+                .ValidateOnStart();
         var jwtOptions = configuration
-            .GetSection(JwtOptions.SectionName)
-            .Get<JwtOptions>() ?? new JwtOptions();
-
+                            .GetSection(JwtOptions.SectionName)
+                            .Get<JwtOptions>() ?? new JwtOptions();
         services
-            .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-            .AddJwtBearer(options =>
-            {
-                options.TokenValidationParameters = new TokenValidationParameters
-                {
-                    ValidateIssuer = true,
-                    ValidIssuer = jwtOptions.Issuer,
-                    ValidateAudience = true,
-                    ValidAudience = jwtOptions.Audience,
-                    ValidateIssuerSigningKey = true,
-                    IssuerSigningKey = new SymmetricSecurityKey(
-                        Encoding.UTF8.GetBytes(jwtOptions.SigningKey ?? string.Empty)),
-                    ValidateLifetime = true,
-                    ClockSkew = TimeSpan.FromMinutes(1),
-                    NameClaimType = ClaimTypes.NameIdentifier,
-                    RoleClaimType = ClaimTypes.Role
-                };
-            });
-
+                            .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+                            .AddJwtBearer(
+            options =>
+                            {
+                                options.TokenValidationParameters = new TokenValidationParameters
+                                {
+                                    ValidateIssuer = true,
+                                    ValidIssuer = jwtOptions.Issuer,
+                                    ValidateAudience = true,
+                                    ValidAudience = jwtOptions.Audience,
+                                    ValidateIssuerSigningKey = true,
+                                    IssuerSigningKey = new SymmetricSecurityKey(
+                                        Encoding.UTF8.GetBytes(jwtOptions.SigningKey ?? string.Empty)),
+                                    ValidateLifetime = true,
+                                    ClockSkew = TimeSpan.FromMinutes(1),
+                                    NameClaimType = ClaimTypes.NameIdentifier,
+                                    RoleClaimType = ClaimTypes.Role
+                                };
+                            }
+        );
         return services;
     }
 }

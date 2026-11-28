@@ -21,7 +21,6 @@ public sealed class AuthenticationAcceptanceTests(NamaaApiFixture fixture)
             Email = fixture.ActiveEmail,
             fixture.Password
         });
-
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var body = await response.Content.ReadAsStringAsync();
         var tokens = JsonSerializer.Deserialize<AuthTokenDto>(body, JsonOptions)!;
@@ -34,22 +33,28 @@ public sealed class AuthenticationAcceptanceTests(NamaaApiFixture fixture)
     public async Task Login_WithWrongOrUnknownCredentials_ReturnsSameGeneric401()
     {
         using var client = fixture.CreateClient();
-        using var wrongPassword = await client.PostAsJsonAsync("/api/auth/login", new
+        using var wrongPassword = await client.PostAsJsonAsync(
+            "/api/auth/login",
+            new
         {
             Email = fixture.ActiveEmail,
             Password = fixture.Password + "-wrong"
-        });
-        using var unknownEmail = await client.PostAsJsonAsync("/api/auth/login", new
+        }
+        );
+        using var unknownEmail = await client.PostAsJsonAsync(
+            "/api/auth/login",
+            new
         {
             Email = $"unknown-{Guid.NewGuid():N}@example.test",
             fixture.Password
-        });
-
+        }
+        );
         Assert.Equal(HttpStatusCode.Unauthorized, wrongPassword.StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, unknownEmail.StatusCode);
         Assert.Equal(
             await ReadProblemCodeAsync(wrongPassword),
-            await ReadProblemCodeAsync(unknownEmail));
+            await ReadProblemCodeAsync(unknownEmail)
+        );
     }
 
     [Fact]
@@ -61,7 +66,6 @@ public sealed class AuthenticationAcceptanceTests(NamaaApiFixture fixture)
             Email = fixture.InactiveEmail,
             fixture.Password
         });
-
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
         Assert.Equal("Authentication.UserInactive", await ReadProblemCodeAsync(response));
     }
@@ -71,19 +75,18 @@ public sealed class AuthenticationAcceptanceTests(NamaaApiFixture fixture)
     {
         using var client = fixture.CreateClient();
         var first = await fixture.LoginAsync(client);
-
-        var storedHash = await fixture.WithDbContextAsync(db => db.RefreshTokens
-            .AsNoTracking()
-            .Where(token => token.UserId == fixture.ActiveUserId)
-            .OrderByDescending(token => token.Id)
-            .Select(token => token.TokenHash)
-            .FirstAsync());
+        var storedHash = await fixture.WithDbContextAsync(
+            db => db.RefreshTokens
+                            .AsNoTracking()
+                            .Where(token => token.UserId == fixture.ActiveUserId)
+                .OrderByDescending(token => token.Id)
+                .Select(token => token.TokenHash)
+                .FirstAsync()
+        );
         var expectedHash = Convert.ToHexString(
-            SHA256.HashData(Encoding.UTF8.GetBytes(first.RefreshToken)));
-
+                            SHA256.HashData(Encoding.UTF8.GetBytes(first.RefreshToken)));
         Assert.NotEqual(first.RefreshToken, storedHash);
         Assert.Equal(expectedHash, storedHash);
-
         using var rotate = await client.PostAsJsonAsync("/api/auth/refresh", new
         {
             first.RefreshToken
@@ -91,13 +94,11 @@ public sealed class AuthenticationAcceptanceTests(NamaaApiFixture fixture)
         Assert.Equal(HttpStatusCode.OK, rotate.StatusCode);
         var second = (await rotate.Content.ReadFromJsonAsync<AuthTokenDto>())!;
         Assert.NotEqual(first.RefreshToken, second.RefreshToken);
-
         using var oldRetry = await client.PostAsJsonAsync("/api/auth/refresh", new
         {
             first.RefreshToken
         });
         Assert.Equal(HttpStatusCode.Unauthorized, oldRetry.StatusCode);
-
         using var newRetry = await client.PostAsJsonAsync("/api/auth/refresh", new
         {
             second.RefreshToken
@@ -110,13 +111,11 @@ public sealed class AuthenticationAcceptanceTests(NamaaApiFixture fixture)
     {
         using var client = fixture.CreateClient();
         var tokens = await fixture.LoginAsync(client);
-
         using var logout = await client.PostAsJsonAsync("/api/auth/logout", new
         {
             tokens.RefreshToken
         });
         Assert.Equal(HttpStatusCode.OK, logout.StatusCode);
-
         using var refresh = await client.PostAsJsonAsync("/api/auth/refresh", new
         {
             tokens.RefreshToken

@@ -6,4 +6,3 @@ public sealed class GetProjectCorrespondencesQueryValidator : AbstractValidator<
 {
     public GetProjectCorrespondencesQueryValidator() => RuleFor(x => x.ProjectId).GreaterThan(0);
 }
-

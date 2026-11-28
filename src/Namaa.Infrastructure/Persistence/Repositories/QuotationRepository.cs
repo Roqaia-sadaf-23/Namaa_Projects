@@ -14,17 +14,19 @@ public sealed class QuotationRepository(NamaaDbContext dbContext) : IQuotationRe
             .AnyAsync(quotation => quotation.Id == id, cancellationToken);
 
     public Task<bool> ExistsByNumberAsync(string quotationNumber, CancellationToken cancellationToken = default) =>
-        dbContext.Quotations.AsNoTracking().AnyAsync(x => x.QuotationNumber == quotationNumber, cancellationToken);
+                dbContext.Quotations.AsNoTracking().AnyAsync(x => x.QuotationNumber == quotationNumber, cancellationToken);
 
     public Task<Quotation?> FindByIdAsync(long id, CancellationToken cancellationToken = default) =>
-        dbContext.Quotations.AsNoTracking().Include(x => x.Items).Include(x => x.PaymentTerms).SingleOrDefaultAsync(x => x.Id == id, cancellationToken);
+                dbContext.Quotations.AsNoTracking().Include(x => x.Items).Include(x => x.PaymentTerms).SingleOrDefaultAsync(x => x.Id == id, cancellationToken);
 
     public Task<Quotation?> FindForUpdateAsync(long id, CancellationToken cancellationToken = default) =>
-        dbContext.Quotations.Include(x => x.Items).Include(x => x.PaymentTerms).SingleOrDefaultAsync(x => x.Id == id, cancellationToken);
+                dbContext.Quotations.Include(x => x.Items).Include(x => x.PaymentTerms).SingleOrDefaultAsync(x => x.Id == id, cancellationToken);
 
     public async Task<IReadOnlyList<Quotation>> GetAllAsync(CancellationToken cancellationToken = default) =>
-        await dbContext.Quotations.AsNoTracking().Include(x => x.Items).Include(x => x.PaymentTerms).OrderByDescending(x => x.IssueDate).ThenBy(x => x.Id).ToListAsync(cancellationToken);
+                await dbContext.Quotations.AsNoTracking().Include(x => x.Items).Include(x => x.PaymentTerms).OrderByDescending(x => x.IssueDate)
+        .ThenBy(x => x.Id)
+        .ToListAsync(cancellationToken);
 
     public async Task AddAsync(Quotation quotation, CancellationToken cancellationToken = default) =>
-        await dbContext.Quotations.AddAsync(quotation, cancellationToken);
+                await dbContext.Quotations.AddAsync(quotation, cancellationToken);
 }

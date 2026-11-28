@@ -19,41 +19,42 @@ public sealed class UploadProjectFileCommandHandler(
     IFileUploadPolicy uploadPolicy,
     ICurrentUser currentUser,
     IApplicationDbContext dbContext,
-    ILogger<UploadProjectFileCommandHandler> logger)
+    ILogger<UploadProjectFileCommandHandler> logger
+)
     : IRequestHandler<UploadProjectFileCommand, Result<ProjectFileDto>>
 {
     private static readonly Action<ILogger, long, string, Exception?> LogStorageFailure =
         LoggerMessage.Define<long, string>(
             LogLevel.Error,
             new EventId(1, "ProjectFileStorageFailure"),
-            "Project file storage failed for project {ProjectId}; failure type {FailureType}");
+            "Project file storage failed for project {ProjectId}; failure type {FailureType}"
+        );
 
     private static readonly Action<ILogger, long, string, Exception?> LogCleanupFailure =
-        LoggerMessage.Define<long, string>(
-            LogLevel.Error,
-            new EventId(2, "ProjectFileCleanupFailure"),
-            "Project file compensation failed for project {ProjectId}; failure type {FailureType}");
+                LoggerMessage.Define<long, string>(
+                    LogLevel.Error,
+                    new EventId(2, "ProjectFileCleanupFailure"),
+                    "Project file compensation failed for project {ProjectId}; failure type {FailureType}"
+                );
 
     public async Task<Result<ProjectFileDto>> Handle(
         UploadProjectFileCommand request,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken
+    )
     {
         if (!currentUser.IsAuthenticated || currentUser.UserId is not long actorUserId)
             return Result.Failure<ProjectFileDto>(ApplicationErrors.Unauthenticated);
-
         var validation = uploadPolicy.Validate(
             request.FileName,
             request.ContentType,
-            request.FileSizeBytes);
+            request.FileSizeBytes
+        );
         if (validation.IsFailure)
             return Result.Failure<ProjectFileDto>(validation.Error);
-
         if (await projectRepository.FindByIdAsync(request.ProjectId, cancellationToken) is null)
             return Result.Failure<ProjectFileDto>(ProjectFileErrors.ProjectNotFound);
-
         if (!await userRepository.ExistsByIdAsync(actorUserId, cancellationToken))
             return Result.Failure<ProjectFileDto>(ProjectFileErrors.UploadedByUserNotFound);
-
         StoredFileResult stored;
         try
         {
@@ -61,7 +62,8 @@ public sealed class UploadProjectFileCommandHandler(
                 request.Content,
                 validation.Value.FileName,
                 validation.Value.ContentType,
-                cancellationToken);
+                cancellationToken
+            );
         }
         catch (FileStorageValidationException exception)
         {
@@ -76,7 +78,6 @@ public sealed class UploadProjectFileCommandHandler(
             LogStorageFailure(logger, request.ProjectId, exception.GetType().Name, null);
             return Result.Failure<ProjectFileDto>(ProjectFileErrors.StorageUnavailable);
         }
-
         try
         {
             var file = ProjectFile.Create(
@@ -86,8 +87,8 @@ public sealed class UploadProjectFileCommandHandler(
                 stored.StorageKey,
                 stored.FileSizeBytes,
                 stored.ContentType,
-                request.Description);
-
+                request.Description
+            );
             await projectFileRepository.AddAsync(file, cancellationToken);
             await dbContext.SaveChangesAsync(cancellationToken);
             return Result.Success(ProjectFileDto.FromEntity(file));

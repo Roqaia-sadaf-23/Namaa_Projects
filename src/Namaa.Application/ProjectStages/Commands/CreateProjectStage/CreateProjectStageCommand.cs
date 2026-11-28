@@ -11,4 +11,5 @@ public sealed record CreateProjectStageCommand(
     string Status,
     string? Description,
     DateTime? StartDate,
-    DateTime? EndDate) : IRequest<Result<ProjectStageDto>>;
+    DateTime? EndDate
+) : IRequest<Result<ProjectStageDto>>;

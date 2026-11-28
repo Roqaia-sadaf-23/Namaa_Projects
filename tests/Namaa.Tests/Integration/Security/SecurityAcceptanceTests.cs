@@ -23,7 +23,6 @@ public sealed class SecurityAcceptanceTests(NamaaApiFixture fixture)
         using var anonymous = fixture.CreateClient();
         using var anonymousResponse = await anonymous.GetAsync(path);
         Assert.Equal(HttpStatusCode.Unauthorized, anonymousResponse.StatusCode);
-
         using var authenticated = await fixture.CreateAuthenticatedClientAsync();
         using var authenticatedResponse = await authenticated.GetAsync(path);
         Assert.Equal(HttpStatusCode.OK, authenticatedResponse.StatusCode);
@@ -36,9 +35,7 @@ public sealed class SecurityAcceptanceTests(NamaaApiFixture fixture)
         var projectB = await fixture.SeedProjectAsync("Project B");
         var taskFromB = await fixture.SeedProjectTaskAsync(projectB.Id);
         using var client = await fixture.CreateAuthenticatedClientAsync();
-
         using var response = await client.GetAsync($"/api/projects/{projectA.Id}/tasks/{taskFromB.Id}");
-
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
@@ -48,11 +45,9 @@ public sealed class SecurityAcceptanceTests(NamaaApiFixture fixture)
         var project = await fixture.SeedProjectAsync();
         var storageKey = $"private/{Guid.NewGuid():N}";
         var file = await fixture.SeedProjectFileAsync(project.Id, storageKey);
-
         using var anonymous = fixture.CreateClient();
         using var anonymousResponse = await anonymous.GetAsync($"/api/projects/{project.Id}/files/{file.Id}");
         Assert.Equal(HttpStatusCode.Unauthorized, anonymousResponse.StatusCode);
-
         using var authenticated = await fixture.CreateAuthenticatedClientAsync();
         using var response = await authenticated.GetAsync($"/api/projects/{project.Id}/files/{file.Id}");
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -68,10 +63,13 @@ public sealed class SecurityAcceptanceTests(NamaaApiFixture fixture)
     {
         using var client = await fixture.CreateAuthenticatedClientAsync();
         using var get = await client.GetAsync("/api/audit-logs");
-        using var post = await client.PostAsJsonAsync("/api/audit-logs", new { });
-        using var put = await client.PutAsJsonAsync("/api/audit-logs/1", new { });
+        using var post = await client.PostAsJsonAsync("/api/audit-logs", new
+        {
+        });
+        using var put = await client.PutAsJsonAsync("/api/audit-logs/1", new
+        {
+        });
         using var delete = await client.DeleteAsync("/api/audit-logs/1");
-
         Assert.Equal(HttpStatusCode.OK, get.StatusCode);
         Assert.Equal(HttpStatusCode.MethodNotAllowed, post.StatusCode);
         Assert.Equal(HttpStatusCode.MethodNotAllowed, put.StatusCode);
@@ -85,30 +83,42 @@ public sealed class SecurityAcceptanceTests(NamaaApiFixture fixture)
         using var client = fixture.CreateClient();
         var tokens = await fixture.LoginAsync(client);
         client.DefaultRequestHeaders.Authorization =
-            new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", tokens.AccessToken);
+                            new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", tokens.AccessToken);
         using var response = await client.GetAsync("/api/projects");
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-
-        var logText = string.Join('\n', fixture.LogSink.Events.Select(logEvent =>
-            string.Concat(
-                logEvent.RenderMessage(CultureInfo.InvariantCulture),
-                " ",
-                string.Join(' ', logEvent.Properties.Values.Select(value => value.ToString())))));
+        var logText = string.Join(
+            '\n',
+            fixture.LogSink.Events.Select(
+            logEvent =>
+                            string.Concat(
+                                logEvent.RenderMessage(CultureInfo.InvariantCulture),
+                                " ",
+                                string.Join(' ', logEvent.Properties.Values.Select(value => value.ToString()))
+                            )
+        )
+        );
         var forbiddenValues = new[]
-        {
+                        {
             fixture.Password,
             tokens.AccessToken,
             tokens.RefreshToken,
             fixture.SigningKey,
             fixture.DatabaseConnectionString
         };
-
         Assert.NotEmpty(fixture.LogSink.Events);
-        Assert.DoesNotContain(fixture.LogSink.Events, logEvent =>
-            logEvent.Properties.Keys.Any(key =>
-                string.Equals(key, "Authorization", StringComparison.OrdinalIgnoreCase) ||
-                string.Equals(key, "AuthorizationHeader", StringComparison.OrdinalIgnoreCase)));
-        Assert.All(forbiddenValues, secret =>
-            Assert.False(logText.Contains(secret, StringComparison.Ordinal)));
+        Assert.DoesNotContain(
+            fixture.LogSink.Events,
+            logEvent =>
+                            logEvent.Properties.Keys.Any(
+                                key =>
+                                string.Equals(key, "Authorization", StringComparison.OrdinalIgnoreCase) ||
+                                string.Equals(key, "AuthorizationHeader", StringComparison.OrdinalIgnoreCase)
+                            )
+        );
+        Assert.All(
+            forbiddenValues,
+            secret =>
+                            Assert.False(logText.Contains(secret, StringComparison.Ordinal))
+        );
     }
 }
