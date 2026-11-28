@@ -1,6 +1,9 @@
 import { afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 import { RouterOutlet } from '@angular/router';
+import { Router } from '@angular/router';
+import { AuthService } from '../../core/auth/auth.service';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { LanguageService } from '../../core/i18n/language.service';
 import { Header } from '../header/header';
 import { Sidebar } from '../sidebar/sidebar';
@@ -12,6 +15,8 @@ import { Sidebar } from '../sidebar/sidebar';
 export class MainLayout {
   private readonly destroyRef = inject(DestroyRef);
   private readonly document = inject(DOCUMENT);
+  private readonly router = inject(Router);
+  private readonly auth = inject(AuthService);
   protected readonly language = inject(LanguageService);
   protected readonly sidebarCollapsed = signal(false);
   protected readonly mobileSidebarOpen = signal(false);
@@ -42,4 +47,9 @@ export class MainLayout {
     else this.sidebarCollapsed.update((collapsed) => !collapsed);
   }
   protected closeMobileSidebar(): void { this.mobileSidebarOpen.set(false); }
+  protected signOut(): void {
+    this.auth.logout().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      complete: () => { void this.router.navigate(['/login']); },
+    });
+  }
 }

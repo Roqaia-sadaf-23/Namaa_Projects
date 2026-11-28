@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { HttpErrorResponse } from '@angular/common/http';
 import { LanguageService } from '../../../../core/i18n/language.service';
 import { Project, ProjectStatus } from '../../../../core/models/project.model';
 import { ProjectApi } from '../../../../core/services/project-api';
@@ -20,6 +21,7 @@ export class ProjectList {
   readonly projects = signal<Project[]>([]);
   readonly loading = signal(true);
   readonly failed = signal(false);
+  readonly forbidden = signal(false);
   readonly searchTerm = signal('');
   readonly filteredProjects = computed(() => {
     const term = this.searchTerm().trim().toLocaleLowerCase();
@@ -29,10 +31,10 @@ export class ProjectList {
 
   constructor() { this.load(); }
   load(): void {
-    this.loading.set(true); this.failed.set(false);
+    this.loading.set(true); this.failed.set(false); this.forbidden.set(false);
     this.api.getProjects().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (projects) => { this.projects.set(projects); this.loading.set(false); },
-      error: () => { this.failed.set(true); this.loading.set(false); },
+      error: (error: HttpErrorResponse) => { this.forbidden.set(error.status === 403); this.failed.set(true); this.loading.set(false); },
     });
   }
   setSearch(value: string): void { this.searchTerm.set(value); }

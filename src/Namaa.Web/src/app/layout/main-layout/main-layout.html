@@ -6,7 +6,7 @@
     <button class="sidebar-backdrop" type="button" [attr.aria-label]="language.translate('header.close')" (click)="closeMobileSidebar()"></button>
   }
   <div class="workspace">
-    <app-header [collapsed]="sidebarCollapsed()" [mobileOpen]="mobileSidebarOpen()" [isMobile]="isMobile()" (toggleMenu)="toggleSidebar()" />
+    <app-header [collapsed]="sidebarCollapsed()" [mobileOpen]="mobileSidebarOpen()" [isMobile]="isMobile()" (toggleMenu)="toggleSidebar()" (logoutRequested)="signOut()" />
     <main id="main-content" class="page-content" tabindex="-1"><router-outlet /></main>
     <footer class="workspace-footer"><span>{{ language.translate('app.name') }}</span><span>{{ language.translate('app.subtitle') }}</span></footer>
   </div>

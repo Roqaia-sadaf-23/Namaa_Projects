@@ -3,6 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
 import { LanguageService } from '../../core/i18n/language.service';
+import { AuthService } from '../../core/auth/auth.service';
 import { TranslationKey } from '../../core/i18n/translations';
 
 @Component({
@@ -13,10 +14,12 @@ export class Header {
   protected readonly language = inject(LanguageService);
   private readonly router = inject(Router);
   private readonly activeRoute = inject(ActivatedRoute);
+  protected readonly auth = inject(AuthService);
   readonly collapsed = input(false);
   readonly mobileOpen = input(false);
   readonly isMobile = input(false);
   readonly toggleMenu = output<void>();
+  readonly logoutRequested = output<void>();
 
   private readonly navigationEnd = toSignal(this.router.events.pipe(filter((event) => event instanceof NavigationEnd)), { initialValue: null });
   protected readonly pageTitle = computed(() => {

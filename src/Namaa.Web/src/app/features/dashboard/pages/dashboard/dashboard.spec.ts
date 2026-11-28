@@ -5,6 +5,7 @@ import { of, throwError } from 'rxjs';
 import { Project } from '../../../../core/models/project.model';
 import { NotificationApi } from '../../../../core/services/notification-api';
 import { ProjectApi } from '../../../../core/services/project-api';
+import { AuthService } from '../../../../core/auth/auth.service';
 import { Dashboard } from './dashboard';
 
 const PROJECTS: Project[] = [
@@ -21,7 +22,7 @@ describe('Dashboard', () => {
     getUnread.mockReset().mockReturnValue(of([]));
     await TestBed.configureTestingModule({
       imports: [Dashboard],
-      providers: [provideZonelessChangeDetection(), provideRouter([]), { provide: ProjectApi, useValue: { getProjects } }, { provide: NotificationApi, useValue: { getUnread } }],
+      providers: [provideZonelessChangeDetection(), provideRouter([]), { provide: ProjectApi, useValue: { getProjects } }, { provide: NotificationApi, useValue: { getUnread } }, { provide: AuthService, useValue: { hasAnyRole: () => true } }],
     }).compileComponents();
   });
 

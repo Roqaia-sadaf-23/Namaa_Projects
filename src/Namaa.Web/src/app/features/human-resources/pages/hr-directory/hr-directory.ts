@@ -19,6 +19,7 @@ export class HrDirectory {
   readonly users = signal<UserRecord[]>([]);
   readonly loading = signal(true);
   readonly failed = signal(false);
+  readonly forbidden = signal(false);
   readonly saving = signal(false);
   readonly searchTerm = signal('');
   readonly statusFilter = signal<'all' | 'active' | 'inactive'>('all');
@@ -50,10 +51,10 @@ export class HrDirectory {
   constructor() { this.load(); }
   t(key: TranslationKey): string { return this.language.translate(key); }
   load(): void {
-    this.loading.set(true); this.failed.set(false);
+    this.loading.set(true); this.failed.set(false); this.forbidden.set(false);
     this.api.getUsers().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (users) => { this.users.set(users); this.loading.set(false); },
-      error: () => { this.failed.set(true); this.loading.set(false); },
+      error: (error: HttpErrorResponse) => { this.forbidden.set(error.status === 403); this.failed.set(true); this.loading.set(false); },
     });
   }
   setSearch(value: string): void { this.searchTerm.set(value); }

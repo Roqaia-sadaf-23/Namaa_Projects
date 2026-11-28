@@ -6,7 +6,7 @@
       <p>{{ language.translate('dashboard.description') }}</p>
     </div>
     <div class="welcome-actions">
-      <a class="button button-primary" routerLink="/projects">{{ language.translate('dashboard.viewAll') }}</a>
+      @if (canViewProjects()) { <a class="button button-primary" routerLink="/projects">{{ language.translate('dashboard.viewAll') }}</a> }
       <button class="button button-ghost" type="button" (click)="refresh()" [disabled]="loading() || notificationsLoading()">{{ language.translate('dashboard.refresh') }}</button>
     </div>
   </section>
@@ -17,9 +17,9 @@
     </div>
   } @else if (failed()) {
     <section class="notice notice-error" role="alert">
-      <strong>{{ language.translate('common.unavailableTitle') }}</strong>
-      <p>{{ language.translate('common.apiUnavailable') }}</p>
-      <button class="button button-secondary" type="button" (click)="load()">{{ language.translate('common.retry') }}</button>
+      <strong>{{ language.translate(forbidden() ? 'auth.forbidden.title' : 'common.unavailableTitle') }}</strong>
+      <p>{{ language.translate(forbidden() ? 'common.forbidden' : 'common.apiUnavailable') }}</p>
+      @if (!forbidden()) { <button class="button button-secondary" type="button" (click)="load()">{{ language.translate('common.retry') }}</button> }
     </section>
   } @else {
     <section class="kpi-grid" [attr.aria-label]="language.translate('dashboard.eyebrow')">
@@ -66,7 +66,7 @@
       </section>
 
       <section class="surface-card recent-panel">
-        <div class="section-heading"><div><h2>{{ language.translate('dashboard.recentProjects') }}</h2><p>{{ language.translate('dashboard.description') }}</p></div><a class="text-link" routerLink="/projects">{{ language.translate('dashboard.viewAll') }}<span aria-hidden="true">›</span></a></div>
+        <div class="section-heading"><div><h2>{{ language.translate('dashboard.recentProjects') }}</h2><p>{{ language.translate('dashboard.description') }}</p></div>@if (canViewProjects()) { <a class="text-link" routerLink="/projects">{{ language.translate('dashboard.viewAll') }}<span aria-hidden="true">›</span></a> }</div>
         @if (recentProjects().length === 0) { <div class="empty-state">{{ language.translate('dashboard.noProjects') }}</div> }
         @else {
           <div class="data-table-wrap"><table class="data-table">
@@ -80,7 +80,7 @@
     <section class="surface-card notifications-panel">
       <div class="section-heading"><div><h2>{{ language.translate('notifications.title') }}</h2><p>{{ formatNumber(notifications().length) }} {{ language.translate('notifications.count') }}</p></div><span class="notification-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12h4"/></svg></span></div>
       @if (notificationsLoading()) { <p class="notification-state" role="status">{{ language.translate('common.loading') }}</p> }
-      @else if (notificationsFailed()) { <div class="notification-state notification-error" role="status">{{ language.translate('notifications.loadError') }}</div> }
+      @else if (notificationsFailed()) { <div class="notification-state notification-error" role="status">{{ language.translate(notificationsForbidden() ? 'common.forbidden' : 'notifications.loadError') }}</div> }
       @else if (notifications().length === 0) { <div class="notification-state">{{ language.translate('notifications.empty') }}</div> }
       @else {
         <ul class="notification-list">
@@ -94,10 +94,10 @@
     <section class="modules-section">
       <div class="section-heading"><div><h2>{{ language.translate('dashboard.modules') }}</h2><p>{{ language.translate('dashboard.modulesCaption') }}</p></div></div>
       <div class="module-grid">
-        <a class="module-card" routerLink="/projects"><span class="module-icon"><svg viewBox="0 0 24 24"><path d="M3 7.5h18v12H3zM8 7.5V5h8v2.5"/></svg></span><span><strong>{{ language.translate('nav.projects') }}</strong><small>{{ language.translate('dashboard.moduleProjects') }}</small></span><span class="module-arrow" aria-hidden="true">›</span></a>
+        @if (canViewProjects()) { <a class="module-card" routerLink="/projects"><span class="module-icon"><svg viewBox="0 0 24 24"><path d="M3 7.5h18v12H3zM8 7.5V5h8v2.5"/></svg></span><span><strong>{{ language.translate('nav.projects') }}</strong><small>{{ language.translate('dashboard.moduleProjects') }}</small></span><span class="module-arrow" aria-hidden="true">›</span></a> }
         <article class="module-card module-planned"><span class="module-icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m2-9a3 3 0 1 0 0-6m1 9a5 5 0 0 1 3 4v2"/></svg></span><span><strong>{{ language.translate('nav.crm') }}</strong><small>{{ language.translate('dashboard.moduleCrm') }}</small></span><span class="module-tag">{{ language.translate('nav.comingSoon') }}</span></article>
         <article class="module-card module-planned"><span class="module-icon"><svg viewBox="0 0 24 24"><path d="M3 10h18M5 10v8m4-8v8m6-8v8m4-8v8M3 21h18M12 3l9 4H3l9-4Z"/></svg></span><span><strong>{{ language.translate('nav.finance') }}</strong><small>{{ language.translate('dashboard.moduleFinance') }}</small></span><span class="module-tag">{{ language.translate('nav.comingSoon') }}</span></article>
-        <a class="module-card" routerLink="/hr"><span class="module-icon"><svg viewBox="0 0 24 24"><path d="M8 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm8 1a3 3 0 1 0 0-6m-8 8c-4 0-6 2-6 5v2h12v-2c0-3-2-5-6-5Zm8 1c3 0 5 1.5 5 4v2h-4"/></svg></span><span><strong>{{ language.translate('nav.hr') }}</strong><small>{{ language.translate('dashboard.moduleHr') }}</small></span><span class="module-arrow" aria-hidden="true">›</span></a>
+        @if (canViewHr()) { <a class="module-card" routerLink="/hr"><span class="module-icon"><svg viewBox="0 0 24 24"><path d="M8 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm8 1a3 3 0 1 0 0-6m-8 8c-4 0-6 2-6 5v2h12v-2c0-3-2-5-6-5Zm8 1c3 0 5 1.5 5 4v2h-4"/></svg></span><span><strong>{{ language.translate('nav.hr') }}</strong><small>{{ language.translate('dashboard.moduleHr') }}</small></span><span class="module-arrow" aria-hidden="true">›</span></a> }
         <article class="module-card module-planned"><span class="module-icon"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 2-1.6L20.5 8H6"/></svg></span><span><strong>{{ language.translate('nav.procurement') }}</strong><small>{{ language.translate('dashboard.moduleProcurement') }}</small></span><span class="module-tag">{{ language.translate('nav.comingSoon') }}</span></article>
       </div>
     </section>

@@ -12,7 +12,7 @@
   </div>
   <p class="nav-caption">{{ language.translate('nav.moduleGroup') }}</p>
   <nav [attr.aria-label]="language.translate('nav.label')"><ul class="navigation-list">
-    @for (item of navigation; track item.path) {
+    @for (item of navigation(); track item.path) {
       <li>
         @if (item.enabled) {
           <a class="navigation-link" [routerLink]="item.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" [attr.title]="collapsed() ? language.translate(item.key) : null" (click)="close.emit()">
