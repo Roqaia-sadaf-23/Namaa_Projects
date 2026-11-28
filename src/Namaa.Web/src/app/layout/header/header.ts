@@ -5,9 +5,10 @@ import { filter } from 'rxjs';
 import { LanguageService } from '../../core/i18n/language.service';
 import { AuthService } from '../../core/auth/auth.service';
 import { TranslationKey } from '../../core/i18n/translations';
+import { RouterLink } from '@angular/router';
 
 @Component({
-  selector: 'app-header', standalone: true, templateUrl: './header.html', styleUrl: './header.scss',
+  selector: 'app-header', standalone: true, imports: [RouterLink], templateUrl: './header.html', styleUrl: './header.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Header {

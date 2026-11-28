@@ -1,0 +1,11 @@
+:host { display: block; }
+.audit-page { display: grid; gap: 1rem; }
+.eyebrow { display: block; margin-block-end: .35rem; color: var(--brand-700); font-size: .72rem; font-weight: 750; }
+.audit-filters { padding: 1rem; }
+.audit-filters form { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)) auto; align-items: end; gap: .7rem; }
+.form-field { display: grid; min-width: 0; gap: .35rem; color: var(--ink-soft); font-size: .76rem; font-weight: 650; }
+.filter-actions { display: flex; gap: .5rem; }
+.audit-table-card { overflow: hidden; }
+.audit-loading { display: grid; min-height: 14rem; place-items: center; color: var(--muted); }
+@media(max-width:65rem) { .audit-filters form { grid-template-columns: repeat(2,minmax(0,1fr)); }.filter-actions { grid-column: 1 / -1; justify-content: flex-end; } }
+@media(max-width:38rem) { .audit-filters form { grid-template-columns: 1fr; }.filter-actions { grid-column: auto; } }

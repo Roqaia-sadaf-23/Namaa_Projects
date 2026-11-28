@@ -1,0 +1,16 @@
+:host { display: block; }
+.notifications-page { display: grid; gap: 1rem; }
+.eyebrow { display: block; margin-block-end: .35rem; color: var(--brand-700); font-size: .72rem; font-weight: 750; }
+.notifications-list { overflow: hidden; }
+.notification-row { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: start; gap: .85rem; padding: 1rem 1.15rem; border-block-end: 1px solid var(--border); }
+.notification-row:last-child { border-block-end: 0; }
+.notification-row.unread { background: var(--surface-muted); }
+.notification-mark { width: .55rem; height: .55rem; margin-block-start: .45rem; border-radius: 50%; background: var(--brand-500); opacity: .25; }
+.notification-row.unread .notification-mark { opacity: 1; }
+.notification-body { min-width: 0; }
+.notification-heading { display: flex; align-items: baseline; justify-content: space-between; gap: .8rem; }
+.notification-heading h2 { margin: 0; color: var(--ink); font-size: .9rem; }
+.notification-heading time,.notification-body small { color: var(--muted); font-size: .68rem; }
+.notification-body p { margin: .35rem 0; color: var(--ink-soft); font-size: .78rem; line-height: 1.55; }
+.notifications-loading { display: grid; min-height: 14rem; place-items: center; color: var(--muted); }
+@media(max-width:42rem) { .notification-row { grid-template-columns: auto minmax(0,1fr); }.notification-row > button { grid-column: 2; justify-self: start; }.notification-heading { align-items: flex-start; flex-direction: column; gap: .25rem; } }

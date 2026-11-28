@@ -77,6 +77,12 @@ export const routes: Routes = [
         data: { titleKey: 'nav.procurement', roles: [NAMAA_ROLES.Administrator, NAMAA_ROLES.Procurement] },
         loadComponent: () => import('./features/procurement/pages/procurement-workspace/procurement-workspace').then((m) => m.ProcurementWorkspace),
       },
+      {
+        path: 'notifications',
+        canActivate: [authGuard],
+        data: { titleKey: 'notifications.centerTitle' },
+        loadComponent: () => import('./features/notifications/pages/notification-center/notification-center').then((m) => m.NotificationCenter),
+      },
     ],
   },
   { path: '**', redirectTo: 'dashboard' },

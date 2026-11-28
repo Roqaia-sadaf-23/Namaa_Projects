@@ -6,12 +6,12 @@ import { FinanceWorkspace } from './finance-workspace';
 
 describe('FinanceWorkspace', () => {
   const api = {
-    getInvoices: vi.fn(), getExpenses: vi.fn(), getPayments: vi.fn(), getAccounts: vi.fn(), getJournalEntries: vi.fn(), getPaymentVouchers: vi.fn(),
+    getInvoices: vi.fn(), getExpenses: vi.fn(), getPayments: vi.fn(), getAccounts: vi.fn(), getJournalEntries: vi.fn(), getPaymentVouchers: vi.fn(), getCostCenters: vi.fn(),
     createAccount: vi.fn(), updateAccount: vi.fn(), createJournalEntry: vi.fn(),
   };
   beforeEach(async () => {
     vi.resetAllMocks();
-    api.getInvoices.mockReturnValue(of([])); api.getExpenses.mockReturnValue(of([])); api.getPayments.mockReturnValue(of([])); api.getAccounts.mockReturnValue(of([])); api.getJournalEntries.mockReturnValue(of([])); api.getPaymentVouchers.mockReturnValue(of([]));
+    api.getInvoices.mockReturnValue(of([])); api.getExpenses.mockReturnValue(of([])); api.getPayments.mockReturnValue(of([])); api.getAccounts.mockReturnValue(of([])); api.getJournalEntries.mockReturnValue(of([])); api.getPaymentVouchers.mockReturnValue(of([])); api.getCostCenters.mockReturnValue(of([]));
     await TestBed.configureTestingModule({ imports: [FinanceWorkspace], providers: [provideZonelessChangeDetection(), { provide: FinanceApi, useValue: api }] }).compileComponents();
   });
 

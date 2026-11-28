@@ -9,3 +9,4 @@ export interface ProjectMemberRecord { id: number; projectId: number; userId: nu
 export interface ProjectCorrespondenceRecord { id: number; projectId: number; correspondenceType: string; subject: string; referenceNumber: string | null; correspondenceDate: string; notes: string | null; createdByUserId: number; createdAt: string; }
 export interface ProjectCorrespondenceRequest { correspondenceType: string; subject: string; correspondenceDate: string; referenceNumber: string | null; notes: string | null; }
 export interface ProjectFileRecord { id: number; projectId: number; uploadedByUserId: number; fileName: string; contentType: string | null; fileSizeBytes: number; description: string | null; uploadedAt: string; }
+export interface ProjectStatusHistoryRecord { id: number; projectId: number; oldStatus: string | null; newStatus: string; reason: string | null; changedByUserId: number; changedAt: string; }

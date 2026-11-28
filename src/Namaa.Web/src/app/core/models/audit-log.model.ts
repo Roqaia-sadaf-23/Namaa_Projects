@@ -1,0 +1,1 @@
+export interface AuditLogRecord { id: number; userId: number | null; action: string; entityType: string; entityId: number | null; oldValues: string | null; newValues: string | null; ipAddress: string | null; createdAt: string; }

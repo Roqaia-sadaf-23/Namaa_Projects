@@ -5,30 +5,31 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Project } from '../../../../core/models/project.model';
-import { ProjectCorrespondenceRecord, ProjectFileRecord, ProjectMemberRecord, ProjectStageRecord, ProjectTaskRecord } from '../../../../core/models/project-workspace.model';
+import { ProjectCorrespondenceRecord, ProjectFileRecord, ProjectMemberRecord, ProjectStageRecord, ProjectStatusHistoryRecord, ProjectTaskRecord } from '../../../../core/models/project-workspace.model';
 import { LanguageService } from '../../../../core/i18n/language.service';
 import { TranslationKey } from '../../../../core/i18n/translations';
 import { ProjectApi } from '../../../../core/services/project-api';
 import { ProjectWorkspaceApi } from '../../../../core/services/project-workspace-api';
 
-type DetailTab = 'tasks' | 'stages' | 'members' | 'correspondences' | 'files';
+type DetailTab = 'tasks' | 'stages' | 'members' | 'correspondences' | 'files' | 'history';
 @Component({ selector: 'app-project-detail', standalone: true, imports: [ReactiveFormsModule, RouterLink], templateUrl: './project-detail.html', styleUrl: './project-detail.scss', changeDetection: ChangeDetectionStrategy.OnPush })
 export class ProjectDetail {
   protected readonly language = inject(LanguageService); private readonly route = inject(ActivatedRoute); private readonly projectApi = inject(ProjectApi); private readonly api = inject(ProjectWorkspaceApi); private readonly fb = inject(FormBuilder); private readonly destroyRef = inject(DestroyRef);
   readonly projectId = Number(this.route.snapshot.paramMap.get('id'));
-  readonly project = signal<Project | null>(null); readonly tasks = signal<ProjectTaskRecord[]>([]); readonly stages = signal<ProjectStageRecord[]>([]); readonly members = signal<ProjectMemberRecord[]>([]); readonly correspondences = signal<ProjectCorrespondenceRecord[]>([]); readonly files = signal<ProjectFileRecord[]>([]);
+  readonly project = signal<Project | null>(null); readonly tasks = signal<ProjectTaskRecord[]>([]); readonly stages = signal<ProjectStageRecord[]>([]); readonly members = signal<ProjectMemberRecord[]>([]); readonly correspondences = signal<ProjectCorrespondenceRecord[]>([]); readonly files = signal<ProjectFileRecord[]>([]); readonly history = signal<ProjectStatusHistoryRecord[]>([]);
   readonly tab = signal<DetailTab>('tasks'); readonly loading = signal(true); readonly failed = signal(false); readonly forbidden = signal(false); readonly formOpen = signal(false); readonly saving = signal(false); readonly error = signal<TranslationKey | null>(null); readonly selectedFile = signal<File | null>(null); readonly fileDescription = signal('');
   readonly editingTask = signal<ProjectTaskRecord | null>(null); readonly editingStage = signal<ProjectStageRecord | null>(null);
   readonly form = this.fb.nonNullable.group({ title: ['', [Validators.required, Validators.maxLength(200)]], priority: [1], description: [''], startDate: [''], dueDate: [''], assignedToUserId: [0], stageId: [0], taskType: [''], stageName: ['', Validators.required], stageOrder: [1, [Validators.required, Validators.min(1)]], stageStatus: ['NotStarted', Validators.required], progress: [0, [Validators.min(0), Validators.max(100)]], stageDescription: [''], stageStartDate: [''], stageEndDate: [''], userId: [0, [Validators.required, Validators.min(1)]], projectRole: [''], correspondenceType: ['', Validators.required], subject: ['', Validators.required], correspondenceDate: [this.today()], referenceNumber: [''], notes: [''] });
   readonly taskPriorities = [0, 1, 2, 3] as const;
   constructor() { if (Number.isInteger(this.projectId) && this.projectId > 0) this.load(); else { this.loading.set(false); this.failed.set(true); } }
-  load(): void { this.loading.set(true); this.failed.set(false); this.forbidden.set(false); let pending = 6; const done = () => { if (--pending === 0) this.loading.set(false); }; const catchError = (e: HttpErrorResponse) => { this.failed.set(true); this.forbidden.set(this.forbidden() || e.status === 403); done(); };
+  load(): void { this.loading.set(true); this.failed.set(false); this.forbidden.set(false); let pending = 7; const done = () => { if (--pending === 0) this.loading.set(false); }; const catchError = (e: HttpErrorResponse) => { this.failed.set(true); this.forbidden.set(this.forbidden() || e.status === 403); done(); };
     this.projectApi.getProject(this.projectId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ next: (r) => { this.project.set(r); done(); }, error: catchError });
     this.api.getTasks(this.projectId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ next: (r) => { this.tasks.set(r); done(); }, error: catchError });
     this.api.getStages(this.projectId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ next: (r) => { this.stages.set(r); done(); }, error: catchError });
     this.api.getMembers(this.projectId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ next: (r) => { this.members.set(r); done(); }, error: catchError });
     this.api.getCorrespondences(this.projectId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ next: (r) => { this.correspondences.set(r); done(); }, error: catchError });
     this.api.getFiles(this.projectId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ next: (r) => { this.files.set(r); done(); }, error: catchError });
+    this.api.getStatusHistory(this.projectId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ next: (r) => { this.history.set(r); done(); }, error: catchError });
   }
   selectTab(tab: DetailTab): void { this.tab.set(tab); this.formOpen.set(false); this.error.set(null); }
   openCreate(): void { this.editingTask.set(null); this.editingStage.set(null); this.error.set(null); this.form.reset({ title: '', priority: 1, description: '', startDate: '', dueDate: '', assignedToUserId: 0, stageId: 0, taskType: '', stageName: '', stageOrder: this.stages().length + 1, stageStatus: 'NotStarted', progress: 0, stageDescription: '', stageStartDate: '', stageEndDate: '', userId: 0, projectRole: '', correspondenceType: '', subject: '', correspondenceDate: this.today(), referenceNumber: '', notes: '' }); this.formOpen.set(true); }

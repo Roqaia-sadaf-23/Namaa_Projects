@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { AccountRecord, AddInvoiceItemRequest, AddJournalEntryLineRequest, CreateAccountRequest, CreateExpenseRequest, CreateInvoiceRequest, CreateJournalEntryRequest, CreatePaymentRequest, CreatePaymentVoucherRequest, ExpenseRecord, InvoiceRecord, JournalEntryRecord, PaymentRecord, PaymentVoucherRecord, UpdateAccountRequest, UpdateExpenseRequest, UpdateInvoiceRequest, UpdatePaymentRequest } from '../models/finance.model';
+import { AccountRecord, AddInvoiceItemRequest, AddJournalEntryLineRequest, CostCenterRecord, CreateAccountRequest, CreateCostCenterRequest, CreateExpenseRequest, CreateInvoiceRequest, CreateJournalEntryRequest, CreatePaymentRequest, CreatePaymentVoucherRequest, ExpenseRecord, InvoiceRecord, JournalEntryRecord, PaymentRecord, PaymentVoucherRecord, UpdateAccountRequest, UpdateCostCenterRequest, UpdateExpenseRequest, UpdateInvoiceRequest, UpdatePaymentRequest } from '../models/finance.model';
 
 @Injectable({ providedIn: 'root' })
 export class FinanceApi {
@@ -36,4 +36,7 @@ export class FinanceApi {
   addVoucherAllocation(id: number, purchaseInvoiceId: number, allocatedAmount: number, rowVersion: string): Observable<unknown> { return this.http.post(`/api/payment-vouchers/${id}/allocations`, { purchaseInvoiceId, allocatedAmount, rowVersion }); }
   postVoucher(id: number, rowVersion: string, at: string): Observable<PaymentVoucherRecord> { return this.http.post<PaymentVoucherRecord>(`/api/payment-vouchers/${id}/post`, { rowVersion, at }); }
   cancelVoucher(id: number, rowVersion: string): Observable<PaymentVoucherRecord> { return this.http.post<PaymentVoucherRecord>(`/api/payment-vouchers/${id}/cancel`, { rowVersion }); }
+  getCostCenters(): Observable<CostCenterRecord[]> { return this.http.get<CostCenterRecord[]>('/api/cost-centers'); }
+  createCostCenter(request: CreateCostCenterRequest): Observable<CostCenterRecord> { return this.http.post<CostCenterRecord>('/api/cost-centers', request); }
+  updateCostCenter(id: number, request: UpdateCostCenterRequest): Observable<CostCenterRecord> { return this.http.put<CostCenterRecord>(`/api/cost-centers/${id}`, request); }
 }

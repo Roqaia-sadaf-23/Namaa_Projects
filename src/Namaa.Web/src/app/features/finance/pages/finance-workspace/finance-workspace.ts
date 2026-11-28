@@ -3,12 +3,12 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FinanceApi } from '../../../../core/services/finance-api';
-import { AccountRecord, ExpenseRecord, InvoiceRecord, JournalEntryRecord, PaymentMethod, PaymentRecord, PaymentVoucherRecord, VoucherMethod } from '../../../../core/models/finance.model';
+import { AccountRecord, CostCenterRecord, ExpenseRecord, InvoiceRecord, JournalEntryRecord, PaymentMethod, PaymentRecord, PaymentVoucherRecord, VoucherMethod } from '../../../../core/models/finance.model';
 import { LanguageService } from '../../../../core/i18n/language.service';
 import { TranslationKey } from '../../../../core/i18n/translations';
 
-type FinanceTab = 'invoices' | 'expenses' | 'payments' | 'accounts' | 'journalEntries' | 'paymentVouchers';
-type EditingRecord = InvoiceRecord | ExpenseRecord | PaymentRecord | AccountRecord | null;
+type FinanceTab = 'invoices' | 'expenses' | 'payments' | 'accounts' | 'journalEntries' | 'paymentVouchers' | 'costCenters';
+type EditingRecord = InvoiceRecord | ExpenseRecord | PaymentRecord | AccountRecord | CostCenterRecord | null;
 
 @Component({
   selector: 'app-finance-workspace', standalone: true, imports: [ReactiveFormsModule], templateUrl: './finance-workspace.html',
@@ -25,6 +25,7 @@ export class FinanceWorkspace {
   readonly accounts = signal<AccountRecord[]>([]);
   readonly journalEntries = signal<JournalEntryRecord[]>([]);
   readonly paymentVouchers = signal<PaymentVoucherRecord[]>([]);
+  readonly costCenters = signal<CostCenterRecord[]>([]);
   readonly loading = signal(true);
   readonly failed = signal(false);
   readonly forbidden = signal(false);
@@ -46,6 +47,7 @@ export class FinanceWorkspace {
     accountCode: ['', [Validators.required, Validators.maxLength(30)]], accountName: ['', [Validators.required, Validators.maxLength(200)]], accountType: ['', [Validators.required, Validators.maxLength(50)]], postingAllowed: [true], parentAccountId: [0], accountDescription: [''],
     entryNumber: ['', [Validators.required, Validators.maxLength(30)]], entryDate: [this.today()], entryDescription: [''], sourceType: [''], sourceId: [0],
     voucherNumber: ['', [Validators.required, Validators.maxLength(30)]], voucherDate: [this.today()], voucherMethod: ['Cash' as VoucherMethod], voucherAmount: [0, [Validators.required, Validators.min(.01)]], voucherSupplierId: [0], beneficiaryName: [''], voucherProjectId: [0], voucherReference: [''], voucherNotes: [''],
+    costCenterCode: ['', [Validators.required, Validators.maxLength(30)]], costCenterName: ['', [Validators.required]], costCenterDescription: [''], parentCostCenterId: [0], branchId: [0],
   });
   readonly itemForm = this.fb.nonNullable.group({ description: ['', [Validators.required, Validators.maxLength(500)]], quantity: [1, [Validators.required, Validators.min(0.01)]], unitPrice: [0, [Validators.required, Validators.min(0)]], discountAmount: [0, [Validators.min(0)]], taxAmount: [0, [Validators.min(0)]], serviceId: [0] });
   readonly journalLineForm = this.fb.nonNullable.group({ accountId: [0, [Validators.required, Validators.min(1)]], debit: [0, [Validators.min(0)]], credit: [0, [Validators.min(0)]], branchId: [0], costCenterId: [0], projectId: [0], description: [''] });
@@ -56,7 +58,7 @@ export class FinanceWorkspace {
   constructor() { this.load(); }
   load(): void {
     this.loading.set(true); this.failed.set(false); this.forbidden.set(false);
-    let pending = 6;
+    let pending = 7;
     const finish = () => { pending -= 1; if (pending === 0) this.loading.set(false); };
     this.api.getInvoices().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ next: (rows) => { this.invoices.set(rows); finish(); }, error: (error: HttpErrorResponse) => { this.setFailure(error); finish(); } });
     this.api.getExpenses().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ next: (rows) => { this.expenses.set(rows); finish(); }, error: (error: HttpErrorResponse) => { this.setFailure(error); finish(); } });
@@ -64,6 +66,7 @@ export class FinanceWorkspace {
     this.api.getAccounts().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ next: (rows) => { this.accounts.set(rows); finish(); }, error: (error: HttpErrorResponse) => { this.setFailure(error); finish(); } });
     this.api.getJournalEntries().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ next: (rows) => { this.journalEntries.set(rows); finish(); }, error: (error: HttpErrorResponse) => { this.setFailure(error); finish(); } });
     this.api.getPaymentVouchers().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ next: (rows) => { this.paymentVouchers.set(rows); finish(); }, error: (error: HttpErrorResponse) => { this.setFailure(error); finish(); } });
+    this.api.getCostCenters().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ next: (rows) => { this.costCenters.set(rows); finish(); }, error: (error: HttpErrorResponse) => { this.setFailure(error); finish(); } });
   }
   selectTab(tab: FinanceTab): void { this.tab.set(tab); this.searchTerm.set(''); this.formOpen.set(false); }
   setSearch(value: string): void { this.searchTerm.set(value); }
@@ -74,6 +77,7 @@ export class FinanceWorkspace {
   filteredAccounts(): AccountRecord[] { const q = this.searchTerm().trim().toLocaleLowerCase(); return this.accounts().filter((row) => !q || row.accountCode.toLocaleLowerCase().includes(q) || row.accountName.toLocaleLowerCase().includes(q)); }
   filteredJournalEntries(): JournalEntryRecord[] { const q = this.searchTerm().trim().toLocaleLowerCase(); return this.journalEntries().filter((row) => !q || row.entryNumber.toLocaleLowerCase().includes(q) || (row.description ?? '').toLocaleLowerCase().includes(q)); }
   filteredVouchers(): PaymentVoucherRecord[] { const q = this.searchTerm().trim().toLocaleLowerCase(); return this.paymentVouchers().filter((row) => !q || row.voucherNumber.toLocaleLowerCase().includes(q) || (row.beneficiaryName ?? '').toLocaleLowerCase().includes(q)); }
+  filteredCostCenters(): CostCenterRecord[] { const q = this.searchTerm().trim().toLocaleLowerCase(); return this.costCenters().filter((row) => !q || row.costCenterCode.toLocaleLowerCase().includes(q) || row.name.toLocaleLowerCase().includes(q)); }
   openCreate(): void {
     this.editing.set(null); this.formError.set(null); this.resetForm(); this.formOpen.set(true);
   }
@@ -97,6 +101,7 @@ export class FinanceWorkspace {
     this.form.patchValue({ accountCode: row.accountCode, accountName: row.accountName, accountType: row.accountType, postingAllowed: row.isPostingAllowed, parentAccountId: row.parentAccountId ?? 0, accountDescription: row.description ?? '' });
     this.form.controls.accountCode.disable(); this.formOpen.set(true);
   }
+  openEditCostCenter(row: CostCenterRecord): void { this.editing.set(row); this.formError.set(null); this.resetForm(); this.form.patchValue({ costCenterCode: row.costCenterCode, costCenterName: row.name, costCenterDescription: row.description ?? '', parentCostCenterId: row.parentCostCenterId ?? 0, branchId: row.branchId ?? 0 }); this.form.controls.costCenterCode.disable(); this.formOpen.set(true); }
   closeForm(): void { if (!this.saving()) { this.formOpen.set(false); this.enableImmutableControls(); } }
   save(): void {
     if (this.saving()) return;
@@ -129,9 +134,13 @@ export class FinanceWorkspace {
     } else if (this.tab() === 'journalEntries') {
       if (this.form.controls.entryNumber.invalid) { this.form.controls.entryNumber.markAsTouched(); return; }
       this.persist(this.api.createJournalEntry({ entryNumber: value.entryNumber.trim(), entryDate: value.entryDate, description: this.optional(value.entryDescription), sourceType: this.optional(value.sourceType), sourceId: this.optionalId(value.sourceId) }), (saved: JournalEntryRecord) => this.journalEntries.update((rows) => [saved, ...rows]));
-    } else {
+    } else if (this.tab() === 'paymentVouchers') {
       if (this.form.controls.voucherNumber.invalid || this.form.controls.voucherAmount.invalid) { this.form.controls.voucherNumber.markAsTouched(); this.form.controls.voucherAmount.markAsTouched(); return; }
       this.persist(this.api.createPaymentVoucher({ voucherNumber: value.voucherNumber.trim(), voucherDate: value.voucherDate, paymentMethod: value.voucherMethod, amount: value.voucherAmount, supplierId: this.optionalId(value.voucherSupplierId), beneficiaryName: this.optional(value.beneficiaryName), projectId: this.optionalId(value.voucherProjectId), referenceNumber: this.optional(value.voucherReference), notes: this.optional(value.voucherNotes) }), (saved: PaymentVoucherRecord) => this.paymentVouchers.update((rows) => [saved, ...rows]));
+    } else {
+      if (this.form.controls.costCenterCode.invalid || this.form.controls.costCenterName.invalid) { this.form.controls.costCenterCode.markAsTouched(); this.form.controls.costCenterName.markAsTouched(); return; }
+      const request = current && 'costCenterCode' in current ? this.api.updateCostCenter(current.id, { name: value.costCenterName.trim(), description: this.optional(value.costCenterDescription), parentCostCenterId: this.optionalId(value.parentCostCenterId), branchId: this.optionalId(value.branchId), rowVersion: current.rowVersion }) : this.api.createCostCenter({ costCenterCode: value.costCenterCode.trim(), name: value.costCenterName.trim(), description: this.optional(value.costCenterDescription), parentCostCenterId: this.optionalId(value.parentCostCenterId), branchId: this.optionalId(value.branchId) });
+      this.persist(request, (saved: CostCenterRecord) => this.costCenters.update((rows) => current ? rows.map((row) => row.id === saved.id ? saved : row) : [saved, ...rows]));
     }
   }
   openAddItem(invoice: InvoiceRecord): void { this.selectedInvoice.set(invoice); this.itemError.set(null); this.itemForm.reset({ description: '', quantity: 1, unitPrice: 0, discountAmount: 0, taxAmount: 0, serviceId: 0 }); this.itemFormOpen.set(true); }
@@ -185,6 +194,6 @@ export class FinanceWorkspace {
   private dateInput(value: string | null): string { return value ? value.slice(0, 10) : ''; }
   private optional(value: string): string | null { const normalized = value.trim(); return normalized || null; }
   private optionalId(value: number): number | null { return value > 0 ? value : null; }
-  private resetForm(): void { this.enableImmutableControls(); this.form.reset({ invoiceNumber: '', issueDate: this.today(), dueDate: '', projectId: 0, customerId: 0, notes: '', expenseNumber: '', expenseDate: this.today(), category: '', description: '', amount: 0, paymentNumber: '', paymentDate: this.today(), paymentMethod: 0, invoiceId: 0, referenceNumber: '', paymentNotes: '', accountCode: '', accountName: '', accountType: '', postingAllowed: true, parentAccountId: 0, accountDescription: '', entryNumber: '', entryDate: this.today(), entryDescription: '', sourceType: '', sourceId: 0, voucherNumber: '', voucherDate: this.today(), voucherMethod: 'Cash', voucherAmount: 0, voucherSupplierId: 0, beneficiaryName: '', voucherProjectId: 0, voucherReference: '', voucherNotes: '' }); }
-  private enableImmutableControls(): void { this.form.controls.invoiceNumber.enable(); this.form.controls.expenseNumber.enable(); this.form.controls.paymentNumber.enable(); this.form.controls.paymentMethod.enable(); this.form.controls.invoiceId.enable(); this.form.controls.customerId.enable(); this.form.controls.projectId.enable(); this.form.controls.accountCode.enable(); }
+  private resetForm(): void { this.enableImmutableControls(); this.form.reset({ invoiceNumber: '', issueDate: this.today(), dueDate: '', projectId: 0, customerId: 0, notes: '', expenseNumber: '', expenseDate: this.today(), category: '', description: '', amount: 0, paymentNumber: '', paymentDate: this.today(), paymentMethod: 0, invoiceId: 0, referenceNumber: '', paymentNotes: '', accountCode: '', accountName: '', accountType: '', postingAllowed: true, parentAccountId: 0, accountDescription: '', entryNumber: '', entryDate: this.today(), entryDescription: '', sourceType: '', sourceId: 0, voucherNumber: '', voucherDate: this.today(), voucherMethod: 'Cash', voucherAmount: 0, voucherSupplierId: 0, beneficiaryName: '', voucherProjectId: 0, voucherReference: '', voucherNotes: '', costCenterCode: '', costCenterName: '', costCenterDescription: '', parentCostCenterId: 0, branchId: 0 }); }
+  private enableImmutableControls(): void { this.form.controls.invoiceNumber.enable(); this.form.controls.expenseNumber.enable(); this.form.controls.paymentNumber.enable(); this.form.controls.paymentMethod.enable(); this.form.controls.invoiceId.enable(); this.form.controls.customerId.enable(); this.form.controls.projectId.enable(); this.form.controls.accountCode.enable(); this.form.controls.costCenterCode.enable(); }
 }

@@ -1,11 +1,12 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { CreateProjectStageRequest, CreateProjectTaskRequest, ProjectCorrespondenceRecord, ProjectCorrespondenceRequest, ProjectFileRecord, ProjectMemberRecord, ProjectStageRecord, ProjectTaskRecord, UpdateProjectStageRequest, UpdateProjectTaskRequest } from '../models/project-workspace.model';
+import { CreateProjectStageRequest, CreateProjectTaskRequest, ProjectCorrespondenceRecord, ProjectCorrespondenceRequest, ProjectFileRecord, ProjectMemberRecord, ProjectStageRecord, ProjectStatusHistoryRecord, ProjectTaskRecord, UpdateProjectStageRequest, UpdateProjectTaskRequest } from '../models/project-workspace.model';
 @Injectable({ providedIn: 'root' })
 export class ProjectWorkspaceApi {
   private readonly http = inject(HttpClient);
   getStages(projectId: number): Observable<ProjectStageRecord[]> { return this.http.get<ProjectStageRecord[]>(`/api/projects/${projectId}/stages`); }
+  getStatusHistory(projectId: number): Observable<ProjectStatusHistoryRecord[]> { return this.http.get<ProjectStatusHistoryRecord[]>(`/api/projects/${projectId}/status-history`); }
   createStage(projectId: number, request: CreateProjectStageRequest): Observable<ProjectStageRecord> { return this.http.post<ProjectStageRecord>(`/api/projects/${projectId}/stages`, request); }
   updateStage(projectId: number, id: number, request: UpdateProjectStageRequest): Observable<ProjectStageRecord> { return this.http.put<ProjectStageRecord>(`/api/projects/${projectId}/stages/${id}`, request); }
   getTasks(projectId: number, stageId?: number): Observable<ProjectTaskRecord[]> { return this.http.get<ProjectTaskRecord[]>(`/api/projects/${projectId}/tasks`, { params: stageId ? { stageId } : {} }); }
