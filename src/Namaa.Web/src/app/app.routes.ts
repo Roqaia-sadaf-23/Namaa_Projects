@@ -83,6 +83,12 @@ export const routes: Routes = [
         data: { titleKey: 'notifications.centerTitle' },
         loadComponent: () => import('./features/notifications/pages/notification-center/notification-center').then((m) => m.NotificationCenter),
       },
+      {
+        path: 'audit-logs',
+        canActivate: [roleGuard],
+        data: { titleKey: 'audit.title', roles: [NAMAA_ROLES.Administrator] },
+        loadComponent: () => import('./features/administration/pages/audit-log/audit-log').then((m) => m.AuditLog),
+      },
     ],
   },
   { path: '**', redirectTo: 'dashboard' },

@@ -3,7 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
 import { LanguageService } from '../../core/i18n/language.service';
-import { AuthService } from '../../core/auth/auth.service';
+import { AuthService, NAMAA_ROLES } from '../../core/auth/auth.service';
 import { TranslationKey } from '../../core/i18n/translations';
 import { RouterLink } from '@angular/router';
 
@@ -16,6 +16,7 @@ export class Header {
   private readonly router = inject(Router);
   private readonly activeRoute = inject(ActivatedRoute);
   protected readonly auth = inject(AuthService);
+  protected readonly roles = NAMAA_ROLES;
   readonly collapsed = input(false);
   readonly mobileOpen = input(false);
   readonly isMobile = input(false);
