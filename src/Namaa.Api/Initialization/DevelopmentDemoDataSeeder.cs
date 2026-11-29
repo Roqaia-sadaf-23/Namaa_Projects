@@ -109,7 +109,7 @@ public sealed partial class DevelopmentDemoDataSeeder(
                 ], nameof(DevelopmentDemoDataSeeder)))
             };
 
-            var run = new SeedRun(db, sender, passwordHasher, storage, actors[0].Id, generatedFileKeys,
+            var run = new SeedRun(db, sender, passwordHasher, actors[0].Id,
                 DateTime.UtcNow.Date, cancellationToken);
             await run.PopulateAsync(password);
             commitStarted = true;
@@ -122,7 +122,9 @@ public sealed partial class DevelopmentDemoDataSeeder(
             // An uncertain commit outcome must not remove files that may now be referenced.
             if (!commitStarted)
             {
-                foreach (var key in generatedFileKeys)
+                generatedFileKeys.AddRange(db.ChangeTracker.Entries<ProjectFile>()
+                    .Select(entry => entry.Entity.StorageKey));
+                foreach (var key in generatedFileKeys.Distinct(StringComparer.Ordinal))
                 {
                     try { await storage.DeleteAsync(key, CancellationToken.None); }
                     catch (Exception cleanupError)
@@ -145,9 +147,7 @@ public sealed partial class DevelopmentDemoDataSeeder(
         NamaaDbContext db,
         ISender sender,
         IPasswordHasher hasher,
-        IFileStorage storage,
         long administratorId,
-        List<string> generatedFileKeys,
         DateTime today,
         CancellationToken ct)
     {
@@ -170,7 +170,6 @@ public sealed partial class DevelopmentDemoDataSeeder(
             var (branches, centers, accounts) = await SeedAccountingSetupAsync();
             var postedPurchases = await SeedProcurementAsync(projects);
             await SeedFinanceAsync(projects, services, branches, centers, accounts, postedPurchases);
-            await Send(new CreateBranchCommand(CompletionCode, "فرع أبها", CompletionAddress, "أبها"));
         }
     }
 }
