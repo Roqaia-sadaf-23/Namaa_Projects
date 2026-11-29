@@ -15,15 +15,34 @@ public sealed class EfAuditTrail(NamaaDbContext dbContext) : IAuditTrail
         ArgumentNullException.ThrowIfNull(operation);
         ArgumentNullException.ThrowIfNull(auditRecordFactory);
 
-        await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
-        var response = await operation();
-        var record = auditRecordFactory(response);
+        // A caller that supplies a transaction owns committing or rolling back the whole operation.
+        if (dbContext.Database.CurrentTransaction is not null)
+        {
+            var response = await operation();
+            await SaveAuditAsync(auditRecordFactory(response), cancellationToken);
+            return response;
+        }
 
+        await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
+        var result = await operation();
+        var record = auditRecordFactory(result);
         if (record is null)
         {
             await transaction.RollbackAsync(CancellationToken.None);
-            return response;
         }
+        else
+        {
+            await SaveAuditAsync(record, cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+        }
+
+        return result;
+    }
+
+    private async Task SaveAuditAsync(AuditRecord? record, CancellationToken cancellationToken)
+    {
+        if (record is null)
+            return;
 
         dbContext.AuditLogs.Add(AuditLog.Create(
             record.Action,
@@ -33,8 +52,5 @@ public sealed class EfAuditTrail(NamaaDbContext dbContext) : IAuditTrail
             newValues: record.NewValues));
 
         await dbContext.SaveChangesAsync(cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
-
-        return response;
     }
 }

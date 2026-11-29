@@ -71,15 +71,25 @@ try
         builder.Configuration,
         builder.Environment.EnvironmentName);
     builder.Services.AddScoped<DevelopmentAdministratorSeeder>();
+    if (builder.Environment.IsDevelopment())
+        builder.Services.AddScoped<DevelopmentDemoDataSeeder>();
 
     var app = builder.Build();
 
     if (app.Environment.IsDevelopment())
     {
         await using var scope = app.Services.CreateAsyncScope();
+        var demoSeeder = scope.ServiceProvider.GetRequiredService<DevelopmentDemoDataSeeder>();
+        demoSeeder.ValidateTarget();
+
         await scope.ServiceProvider
             .GetRequiredService<DevelopmentAdministratorSeeder>()
-            .SeedAsync();
+            .SeedAsync(app.Lifetime.ApplicationStopping);
+
+        // The Administrator bootstrap owns a separate transaction and change tracker.
+        await using var demoScope = app.Services.CreateAsyncScope();
+        await demoScope.ServiceProvider.GetRequiredService<DevelopmentDemoDataSeeder>()
+            .SeedAsync(app.Lifetime.ApplicationStopping);
     }
 
     if (app.Environment.IsDevelopment())
