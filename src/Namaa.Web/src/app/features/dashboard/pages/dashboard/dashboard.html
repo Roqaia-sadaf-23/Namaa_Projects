@@ -19,7 +19,7 @@
     <section class="notice notice-error" role="alert">
       <strong>{{ language.translate(forbidden() ? 'auth.forbidden.title' : 'common.unavailableTitle') }}</strong>
       <p>{{ language.translate(forbidden() ? 'common.forbidden' : 'common.apiUnavailable') }}</p>
-      @if (!forbidden()) { <button class="button button-secondary" type="button" (click)="load()">{{ language.translate('common.retry') }}</button> }
+      @if (!forbidden()) { <button class="button button-secondary" type="button" (click)="refresh()">{{ language.translate('common.retry') }}</button> }
     </section>
   } @else {
     @if (canViewEmployees() || canViewCrm() || canViewFinance() || canViewProcurement()) {

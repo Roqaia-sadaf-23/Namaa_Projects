@@ -17,13 +17,25 @@ const PROJECTS: Project[] = [
 describe('Dashboard', () => {
   const getProjects = vi.fn();
   const getUnread = vi.fn();
+  const getUsers = vi.fn();
+  const getCustomers = vi.fn();
+  const getInvoices = vi.fn();
+  const getExpenses = vi.fn();
+  const getPayments = vi.fn();
+  const getPurchaseInvoices = vi.fn();
 
   beforeEach(async () => {
     getProjects.mockReset().mockReturnValue(of(PROJECTS));
     getUnread.mockReset().mockReturnValue(of([]));
+    getUsers.mockReset().mockReturnValue(of([]));
+    getCustomers.mockReset().mockReturnValue(of([]));
+    getInvoices.mockReset().mockReturnValue(of([]));
+    getExpenses.mockReset().mockReturnValue(of([]));
+    getPayments.mockReset().mockReturnValue(of([]));
+    getPurchaseInvoices.mockReset().mockReturnValue(of([]));
     await TestBed.configureTestingModule({
       imports: [Dashboard],
-      providers: [provideZonelessChangeDetection(), provideRouter([]), { provide: ProjectApi, useValue: { getProjects } }, { provide: NotificationApi, useValue: { getUnread } }, { provide: BusinessOverviewApi, useValue: { getUsers: () => of([]), getCustomers: () => of([]), getInvoices: () => of([]), getExpenses: () => of([]), getPayments: () => of([]), getPurchaseInvoices: () => of([]) } }, { provide: AuthService, useValue: { hasAnyRole: () => true } }],
+      providers: [provideZonelessChangeDetection(), provideRouter([]), { provide: ProjectApi, useValue: { getProjects } }, { provide: NotificationApi, useValue: { getUnread } }, { provide: BusinessOverviewApi, useValue: { getUsers, getCustomers, getInvoices, getExpenses, getPayments, getPurchaseInvoices } }, { provide: AuthService, useValue: { hasAnyRole: () => true } }],
     }).compileComponents();
   });
 
@@ -46,5 +58,34 @@ describe('Dashboard', () => {
     fixture.detectChanges();
     expect(fixture.componentInstance.failed()).toBe(true);
     expect(fixture.nativeElement.querySelector('[role="alert"]')).not.toBeNull();
+  });
+
+  it('retries every dashboard request after the API recovers', () => {
+    const offline = () => throwError(() => new Error('offline'));
+    getProjects.mockReturnValueOnce(offline()).mockReturnValue(of([]));
+    getUnread.mockReturnValueOnce(offline()).mockReturnValue(of([]));
+    getUsers.mockReturnValueOnce(offline()).mockReturnValue(of([{}]));
+    getCustomers.mockReturnValueOnce(offline()).mockReturnValue(of([]));
+    getInvoices.mockReturnValueOnce(offline()).mockReturnValue(of([]));
+    getExpenses.mockReturnValueOnce(offline()).mockReturnValue(of([]));
+    getPayments.mockReturnValueOnce(offline()).mockReturnValue(of([]));
+    getPurchaseInvoices.mockReturnValueOnce(offline()).mockReturnValue(of([]));
+
+    const fixture = TestBed.createComponent(Dashboard);
+    fixture.detectChanges();
+    const retry = fixture.nativeElement.querySelector('[role="alert"] button') as HTMLButtonElement;
+    retry.click();
+    fixture.detectChanges();
+
+    expect(getProjects).toHaveBeenCalledTimes(2);
+    expect(getUnread).toHaveBeenCalledTimes(2);
+    expect(getUsers).toHaveBeenCalledTimes(2);
+    expect(getCustomers).toHaveBeenCalledTimes(2);
+    expect(getInvoices).toHaveBeenCalledTimes(2);
+    expect(getExpenses).toHaveBeenCalledTimes(2);
+    expect(getPayments).toHaveBeenCalledTimes(2);
+    expect(getPurchaseInvoices).toHaveBeenCalledTimes(2);
+    expect(fixture.componentInstance.employeeCount()).toBe(1);
+    expect(fixture.componentInstance.notificationsFailed()).toBe(false);
   });
 });

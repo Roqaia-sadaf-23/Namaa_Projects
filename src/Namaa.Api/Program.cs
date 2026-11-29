@@ -4,6 +4,7 @@ using Namaa.Api;
 using Namaa.Api.Authentication;
 using Namaa.Api.Authorization;
 using Namaa.Api.Middleware;
+using Namaa.Api.Initialization;
 using Namaa.Application.Abstractions.Authentication;
 using Namaa.Application;
 using Namaa.Infrastructure;
@@ -69,8 +70,17 @@ try
     builder.Services.AddNamaaDevelopmentAuthentication(
         builder.Configuration,
         builder.Environment.EnvironmentName);
+    builder.Services.AddScoped<DevelopmentAdministratorSeeder>();
 
     var app = builder.Build();
+
+    if (app.Environment.IsDevelopment())
+    {
+        await using var scope = app.Services.CreateAsyncScope();
+        await scope.ServiceProvider
+            .GetRequiredService<DevelopmentAdministratorSeeder>()
+            .SeedAsync();
+    }
 
     if (app.Environment.IsDevelopment())
     {
