@@ -78,18 +78,22 @@ try
 
     if (app.Environment.IsDevelopment())
     {
+        var seedDemo = DevelopmentDemoDataSeeder.IsEnabled(app.Environment, app.Configuration);
         await using var scope = app.Services.CreateAsyncScope();
-        var demoSeeder = scope.ServiceProvider.GetRequiredService<DevelopmentDemoDataSeeder>();
-        demoSeeder.ValidateTarget();
+        if (seedDemo)
+            scope.ServiceProvider.GetRequiredService<DevelopmentDemoDataSeeder>().ValidateTarget();
 
         await scope.ServiceProvider
             .GetRequiredService<DevelopmentAdministratorSeeder>()
             .SeedAsync(app.Lifetime.ApplicationStopping);
 
-        // The Administrator bootstrap owns a separate transaction and change tracker.
-        await using var demoScope = app.Services.CreateAsyncScope();
-        await demoScope.ServiceProvider.GetRequiredService<DevelopmentDemoDataSeeder>()
-            .SeedAsync(app.Lifetime.ApplicationStopping);
+        if (seedDemo)
+        {
+            // The Administrator bootstrap owns a separate transaction and change tracker.
+            await using var demoScope = app.Services.CreateAsyncScope();
+            await demoScope.ServiceProvider.GetRequiredService<DevelopmentDemoDataSeeder>()
+                .SeedAsync(app.Lifetime.ApplicationStopping);
+        }
     }
 
     if (app.Environment.IsDevelopment())

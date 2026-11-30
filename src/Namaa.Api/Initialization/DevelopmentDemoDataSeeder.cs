@@ -16,7 +16,7 @@ public sealed partial class DevelopmentDemoDataSeeder(
     NamaaDbContext db,
     ISender sender,
     IPasswordHasher passwordHasher,
-    IFileStorage storage,
+    IServiceProvider services,
     IHttpContextAccessor httpContextAccessor,
     IConfiguration configuration,
     IHostEnvironment environment,
@@ -26,24 +26,26 @@ public sealed partial class DevelopmentDemoDataSeeder(
     public const string EmailDomain = "namaa-demo.example";
     private const string CompletionCode = CodePrefix + "BR-005";
     private const string CompletionAddress = "بيانات نماء التجريبية • الإصدار 1";
+    private static readonly string[] LocalHosts = [".", "(local)", "(localdb)", "localhost", "127.0.0.1", "::1", "[::1]"];
+    private static readonly string[] SystemDatabases = ["master", "model", "msdb", "tempdb"];
 
-    private bool Enabled => environment.IsDevelopment() && configuration.GetValue<bool>("DemoData:Enabled");
+    public static bool IsEnabled(IHostEnvironment environment, IConfiguration configuration) =>
+        environment.IsDevelopment() && configuration.GetValue<bool>("DemoData:Enabled");
 
     public void ValidateTarget()
     {
-        if (!Enabled)
+        if (!IsEnabled(environment, configuration))
             return;
 
         var connection = new SqlConnectionStringBuilder(db.Database.GetConnectionString());
         var server = connection.DataSource;
         var host = server.Split('\\', ',')[0];
-        var localHosts = new[] { ".", "(local)", "(localdb)", "localhost", "127.0.0.1", "::1", "[::1]" };
-        var local = localHosts.Contains(host, StringComparer.OrdinalIgnoreCase);
+        var local = LocalHosts.Contains(host, StringComparer.OrdinalIgnoreCase);
         var expectedDatabase = configuration["DemoData:DatabaseName"];
         if (!local || !string.IsNullOrEmpty(connection.FailoverPartner) ||
             string.IsNullOrWhiteSpace(expectedDatabase) ||
             !string.Equals(connection.InitialCatalog, expectedDatabase, StringComparison.OrdinalIgnoreCase) ||
-            new[] { "master", "model", "msdb", "tempdb" }.Contains(expectedDatabase, StringComparer.OrdinalIgnoreCase))
+            SystemDatabases.Contains(expectedDatabase, StringComparer.OrdinalIgnoreCase))
         {
             throw new InvalidOperationException(
                 "Demo data requires a loopback or LocalDB SQL Server and an explicit DemoData:DatabaseName matching the development catalog.");
@@ -53,13 +55,14 @@ public sealed partial class DevelopmentDemoDataSeeder(
     // Returns true only when this call commits a new dataset.
     public async Task<bool> SeedAsync(CancellationToken cancellationToken = default)
     {
-        if (!Enabled)
+        if (!IsEnabled(environment, configuration))
             return false;
 
         ValidateTarget();
         var originalContext = httpContextAccessor.HttpContext;
         var commitStarted = false;
-        var generatedFileKeys = new List<string>();
+        var runStarted = false;
+        var generatedFileKeys = new HashSet<string>(StringComparer.Ordinal);
         try
         {
             await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
@@ -72,7 +75,7 @@ public sealed partial class DevelopmentDemoDataSeeder(
                 IF @result < 0 THROW 51000, 'Could not acquire the demo data initialization lock.', 1;
                 """, cancellationToken);
 
-            // The fifth branch is written last, atomically with the dataset and its audit records.
+            // The marker is committed atomically with the dataset and its audit records.
             var marker = await db.Branches.AsNoTracking()
                 .SingleOrDefaultAsync(branch => branch.BranchCode == CompletionCode, cancellationToken);
             if (marker is not null)
@@ -80,7 +83,7 @@ public sealed partial class DevelopmentDemoDataSeeder(
                 if (marker.Address != CompletionAddress)
                     throw new InvalidOperationException("The demo dataset completion code is already in use.");
 
-                logger.LogInformation("Development demo data is already initialized");
+                LogAlreadyInitialized(logger);
                 return false;
             }
 
@@ -109,27 +112,33 @@ public sealed partial class DevelopmentDemoDataSeeder(
                 ], nameof(DevelopmentDemoDataSeeder)))
             };
 
-            var run = new SeedRun(db, sender, passwordHasher, actors[0].Id,
+            var run = new SeedRun(db, sender, passwordHasher, actors[0].Id, generatedFileKeys,
                 DateTime.UtcNow.Date, cancellationToken);
+            runStarted = true;
             await run.PopulateAsync(password);
             commitStarted = true;
             await transaction.CommitAsync(cancellationToken);
-            logger.LogInformation("Development demo data initialization completed");
+            LogInitialized(logger);
             return true;
         }
         catch
         {
             // An uncertain commit outcome must not remove files that may now be referenced.
-            if (!commitStarted)
+            if (runStarted && !commitStarted)
             {
-                generatedFileKeys.AddRange(db.ChangeTracker.Entries<ProjectFile>()
-                    .Select(entry => entry.Entity.StorageKey));
-                foreach (var key in generatedFileKeys.Distinct(StringComparer.Ordinal))
+                // Include uploads in the current project if it failed before finishing its batch.
+                generatedFileKeys.UnionWith(db.ChangeTracker.Entries<ProjectFile>()
+                    .Select(file => file.Entity.StorageKey));
+                foreach (var key in generatedFileKeys)
                 {
-                    try { await storage.DeleteAsync(key, CancellationToken.None); }
+                    try
+                    {
+                        var storage = services.GetRequiredService<IFileStorage>();
+                        await storage.DeleteAsync(key, CancellationToken.None);
+                    }
                     catch (Exception cleanupError)
                     {
-                        logger.LogWarning(cleanupError, "Could not remove a demo upload after rollback");
+                        LogUploadCleanupFailed(logger, cleanupError);
                     }
                 }
             }
@@ -143,11 +152,21 @@ public sealed partial class DevelopmentDemoDataSeeder(
         }
     }
 
+    [LoggerMessage(Level = LogLevel.Information, Message = "Development demo data is already initialized")]
+    private static partial void LogAlreadyInitialized(ILogger logger);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Development demo data initialization completed")]
+    private static partial void LogInitialized(ILogger logger);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Could not remove a demo upload after rollback")]
+    private static partial void LogUploadCleanupFailed(ILogger logger, Exception exception);
+
     private sealed partial class SeedRun(
         NamaaDbContext db,
         ISender sender,
         IPasswordHasher hasher,
         long administratorId,
+        HashSet<string> generatedFileKeys,
         DateTime today,
         CancellationToken ct)
     {
@@ -162,7 +181,7 @@ public sealed partial class DevelopmentDemoDataSeeder(
         private static string Code(string kind, int index) =>
             FormattableString.Invariant($"{CodePrefix}{kind}-{index + 1:000}");
 
-        private async Task PopulateAsync(string password)
+        public async Task PopulateAsync(string password)
         {
             var staff = await SeedStaffAsync(password);
             var (customers, services, quotations) = await SeedSalesAsync();
