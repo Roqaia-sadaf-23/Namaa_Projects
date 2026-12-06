@@ -24,6 +24,7 @@ public sealed partial class DevelopmentDemoDataSeeder(
 {
     public const string CodePrefix = "NAMAA-DEMO-";
     public const string EmailDomain = "namaa-demo.example";
+    public const string ServerNameSetting = "DemoData:ServerName";
     private const string CompletionCode = CodePrefix + "BR-005";
     private const string CompletionAddress = "بيانات نماء التجريبية • الإصدار 1";
     private static readonly string[] LocalHosts = [".", "(local)", "(localdb)", "localhost", "127.0.0.1", "::1", "[::1]"];
@@ -40,15 +41,18 @@ public sealed partial class DevelopmentDemoDataSeeder(
         var connection = new SqlConnectionStringBuilder(db.Database.GetConnectionString());
         var server = connection.DataSource;
         var host = server.Split('\\', ',')[0];
-        var local = LocalHosts.Contains(host, StringComparer.OrdinalIgnoreCase);
+        var configuredServer = configuration[ServerNameSetting]?.Trim();
+        var allowedHost = LocalHosts.Contains(host, StringComparer.OrdinalIgnoreCase) ||
+            (!string.IsNullOrWhiteSpace(configuredServer) &&
+             string.Equals(host, configuredServer, StringComparison.OrdinalIgnoreCase));
         var expectedDatabase = configuration["DemoData:DatabaseName"];
-        if (!local || !string.IsNullOrEmpty(connection.FailoverPartner) ||
+        if (!allowedHost || !string.IsNullOrEmpty(connection.FailoverPartner) ||
             string.IsNullOrWhiteSpace(expectedDatabase) ||
             !string.Equals(connection.InitialCatalog, expectedDatabase, StringComparison.OrdinalIgnoreCase) ||
             SystemDatabases.Contains(expectedDatabase, StringComparer.OrdinalIgnoreCase))
         {
             throw new InvalidOperationException(
-                "Demo data requires a loopback or LocalDB SQL Server and an explicit DemoData:DatabaseName matching the development catalog.");
+                "Demo data requires a loopback/LocalDB SQL Server or an explicit DemoData:ServerName matching the connection host, plus a DemoData:DatabaseName matching the development catalog.");
         }
     }
 

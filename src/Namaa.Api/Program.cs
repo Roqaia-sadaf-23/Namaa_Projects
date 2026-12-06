@@ -1,4 +1,5 @@
 using System.Globalization;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.OpenApi.Models;
 using Namaa.Api;
 using Namaa.Api.Authentication;
@@ -62,6 +63,8 @@ try
 );
     builder.Services.AddProblemDetails();
     builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+    builder.Services.AddHealthChecks()
+        .AddCheck<DatabaseHealthCheck>("sqlserver", tags: ["ready"]);
     builder.Services.AddNamaaAuthorization();
     builder.Services.AddHttpContextAccessor();
     builder.Services.AddScoped<ICurrentUser, HttpContextCurrentUser>();
@@ -71,10 +74,20 @@ try
         builder.Configuration,
         builder.Environment.EnvironmentName);
     builder.Services.AddScoped<DevelopmentAdministratorSeeder>();
+    builder.Services.AddScoped<DatabaseMigrationRunner>();
     if (builder.Environment.IsDevelopment())
         builder.Services.AddScoped<DevelopmentDemoDataSeeder>();
 
     var app = builder.Build();
+
+    if (args.Contains("--migrate", StringComparer.OrdinalIgnoreCase))
+    {
+        await using var migrationScope = app.Services.CreateAsyncScope();
+        await migrationScope.ServiceProvider.GetRequiredService<DatabaseMigrationRunner>()
+            .RunAsync(app.Lifetime.ApplicationStopping);
+        Log.Information("Database migrations completed successfully");
+        return;
+    }
 
     if (app.Environment.IsDevelopment())
     {
@@ -115,10 +128,21 @@ try
     });
 
     app.UseExceptionHandler();
-    app.UseHttpsRedirection();
+    if (app.Configuration.GetValue("HttpsRedirection:Enabled", true))
+    {
+        app.UseHttpsRedirection();
+    }
     app.UseAuthentication();
     app.UseAuthorization();
 
+    app.MapHealthChecks("/health/live", new HealthCheckOptions
+    {
+        Predicate = _ => false
+    });
+    app.MapHealthChecks("/health/ready", new HealthCheckOptions
+    {
+        Predicate = registration => registration.Tags.Contains("ready")
+    });
     app.MapControllers();
 
     await app.RunAsync();

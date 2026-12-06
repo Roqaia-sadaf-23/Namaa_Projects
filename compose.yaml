@@ -1,0 +1,104 @@
+name: ${COMPOSE_PROJECT_NAME:-namaa}
+
+x-backend-environment: &backend-environment
+  ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+  ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
+  HttpsRedirection__Enabled: "false"
+  ConnectionStrings__DefaultConnection: 'Server=sqlserver,1433;Database=${SQLSERVER_DATABASE:-NamaaProjects};User ID=sa;Password="${SQLSERVER_SA_PASSWORD:?Set SQLSERVER_SA_PASSWORD in .env}";Encrypt=True;TrustServerCertificate=True'
+  Jwt__SigningKey: ${JWT_SIGNING_KEY:?Set JWT_SIGNING_KEY in .env}
+  Jwt__Issuer: ${JWT_ISSUER:-Namaa.Api}
+  Jwt__Audience: ${JWT_AUDIENCE:-Namaa.Clients}
+  Jwt__AccessTokenMinutes: ${JWT_ACCESS_TOKEN_MINUTES:-15}
+  Jwt__RefreshTokenDays: ${JWT_REFRESH_TOKEN_DAYS:-7}
+  BootstrapAdministrator__Email: ${BOOTSTRAP_ADMIN_EMAIL:-}
+  BootstrapAdministrator__Password: ${BOOTSTRAP_ADMIN_PASSWORD:-}
+  BootstrapAdministrator__FullName: ${BOOTSTRAP_ADMIN_FULL_NAME:-Namaa Administrator}
+  DemoData__Enabled: ${DEMO_DATA_ENABLED:-false}
+  DemoData__ServerName: ${DEMO_DATA_SERVER_NAME:-sqlserver}
+  DemoData__DatabaseName: ${DEMO_DATA_DATABASE_NAME:-NamaaProjects}
+  DemoData__AdministratorEmail: ${DEMO_DATA_ADMIN_EMAIL:-}
+  DemoData__UserPassword: ${DEMO_DATA_USER_PASSWORD:-}
+  DevelopmentAuthentication__Enabled: "false"
+  FileStorage__Provider: Local
+  FileStorage__LocalRoot: /app/data/uploads
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: ${SQLSERVER_EDITION:-Developer}
+      MSSQL_SA_PASSWORD: ${SQLSERVER_SA_PASSWORD:?Set SQLSERVER_SA_PASSWORD in .env}
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+    networks:
+      - namaa_internal
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$${MSSQL_SA_PASSWORD}"
+          -C -Q "SELECT 1" -b -o /dev/null
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+    restart: unless-stopped
+
+  migrations:
+    build:
+      context: .
+      dockerfile: src/Namaa.Api/Dockerfile
+    environment: *backend-environment
+    command: ["dotnet", "Namaa.Api.dll", "--migrate"]
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    networks:
+      - namaa_internal
+    restart: "no"
+
+  backend:
+    build:
+      context: .
+      dockerfile: src/Namaa.Api/Dockerfile
+    environment: *backend-environment
+    volumes:
+      - uploads_data:/app/data
+    expose:
+      - "8080"
+    depends_on:
+      migrations:
+        condition: service_completed_successfully
+    networks:
+      - namaa_internal
+    init: true
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: src/Namaa.Web/Dockerfile
+    ports:
+      - "${FRONTEND_PORT:-8080}:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - namaa_internal
+      - namaa_edge
+    init: true
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+networks:
+  namaa_edge:
+  namaa_internal:
+    internal: true
+
+volumes:
+  sqlserver_data:
+  uploads_data:

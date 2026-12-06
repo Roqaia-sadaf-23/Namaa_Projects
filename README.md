@@ -435,6 +435,7 @@ Install:
 - Node.js compatible with the frontend's Angular version
 - Angular CLI (if using global CLI commands)
 - Microsoft SQL Server
+- Docker Desktop (optional, for the containerized stack)
 - Git
 - Visual Studio or Visual Studio Code
 
@@ -500,14 +501,34 @@ Actual addresses may vary according to launch profiles and environment settings.
 Open another terminal from the repository root:
 
 ```bash
-cd frontend/namaa-web
-npm install
+cd src/Namaa.Web
+npm ci
 npm start
 ```
 
 Use the development URL displayed by the Angular CLI.
 
 Frontend API configuration must point to the appropriate running backend URL.
+
+### 6. Run the complete stack with Docker
+
+Docker runs Angular/Nginx, ASP.NET Core, EF Core migrations, and a separate SQL Server 2022 database without changing the existing local SQL Server database.
+
+```powershell
+Copy-Item .env.example .env
+# Set SQLSERVER_SA_PASSWORD and JWT_SIGNING_KEY in .env.
+docker compose up --build --detach
+```
+
+Open `http://localhost:8080`. Only the frontend is published by default; Nginx proxies relative `/api` requests to the private backend service.
+
+For local debugging with published API and SQL Server ports:
+
+```powershell
+docker compose -f compose.yaml -f compose.development.yaml up --build --detach
+```
+
+See [Docker setup](docs/docker-setup.md) for environment variables, migrations, development seeding, logs, backups, restore, troubleshooting, and production preparation.
 
 ---
 

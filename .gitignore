@@ -5,6 +5,12 @@
 
 # dotenv files
 .env
+.env.*
+!.env.example
+
+# Docker development overrides and local database backups
+compose.local.yaml
+*.bak
 
 # User-specific files
 *.rsuser
