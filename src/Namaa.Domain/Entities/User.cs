@@ -6,7 +6,13 @@ public class User
     {
     }
 
-    private User(byte roleId, string fullName, string? email, string? phoneNumber, string passwordHash)
+    private User(
+        byte roleId,
+        string fullName,
+        string? email,
+        string? phoneNumber,
+        string passwordHash,
+        bool isApproved)
     {
         RoleId = DomainGuard.Positive(roleId, nameof(roleId));
         FullName = DomainGuard.Required(fullName, nameof(fullName));
@@ -15,6 +21,7 @@ public class User
         PhoneNumber = phoneNumber;
         PasswordHash = DomainGuard.Required(passwordHash, nameof(passwordHash));
         IsActive = true;
+        IsApproved = isApproved;
         CreatedAt = DateTime.UtcNow;
     }
 
@@ -25,6 +32,7 @@ public class User
     public string? PhoneNumber { get; private set; }
     public string PasswordHash { get; private set; } = string.Empty;
     public bool IsActive { get; private set; }
+    public bool IsApproved { get; private set; }
     public DateTime CreatedAt { get; private set; }
     public DateTime? UpdatedAt { get; private set; }
     public byte[] RowVersion { get; private set; } = Array.Empty<byte>();
@@ -55,7 +63,14 @@ public class User
     public ICollection<PurchaseInvoice> PostedPurchaseInvoices { get; private set; } = new List<PurchaseInvoice>();
 
     public static User Create(byte roleId, string fullName, string? email, string? phoneNumber, string passwordHash) =>
-        new(roleId, fullName, email, phoneNumber, passwordHash);
+        new(roleId, fullName, email, phoneNumber, passwordHash, true);
+
+    public static User CreatePendingRegistration(
+        byte roleId,
+        string fullName,
+        string email,
+        string passwordHash) =>
+        new(roleId, fullName, email, null, passwordHash, false);
 
     public void UpdateProfile(string fullName, string? email, string? phoneNumber)
     {
@@ -88,6 +103,12 @@ public class User
     public void Deactivate()
     {
         IsActive = false;
+        UpdatedAt = DateTime.UtcNow;
+    }
+
+    public void ApproveRegistration()
+    {
+        IsApproved = true;
         UpdatedAt = DateTime.UtcNow;
     }
 

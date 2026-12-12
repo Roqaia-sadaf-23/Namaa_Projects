@@ -62,6 +62,7 @@ using Namaa.Application.Services.Commands.UpdateService;
 using Namaa.Application.Suppliers.Commands.CreateSupplier;
 using Namaa.Application.Suppliers.Commands.UpdateSupplier;
 using Namaa.Application.Users.Commands.UpdateUser;
+using Namaa.Application.Users.Commands.ApproveRegistration;
 
 namespace Namaa.Application.Common.Auditing;
 
@@ -153,7 +154,11 @@ internal static class AuditCommandCatalog
                 {
                     roleId = ((UpdateUserCommand)request).RoleId,
                     isActive = ((UpdateUserCommand)request).IsActive
-                }))
+                })),
+            [typeof(ApproveRegistrationCommand)] = Define(
+                AuditEntities.User,
+                AuditActions.Approved,
+                _ => JsonSerializer.Serialize(new { isApproved = true }))
         };
 
     public static bool TryGet(Type commandType, out AuditDefinition definition) =>

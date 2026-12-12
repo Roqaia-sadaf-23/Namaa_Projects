@@ -27,6 +27,9 @@ public sealed class LoginCommandHandler(
         if (user is null || !passwordHasher.Verify(request.Password, user.PasswordHash))
             return Result.Failure<AuthTokenDto>(AuthenticationErrors.InvalidCredentials);
 
+        if (!user.IsApproved)
+            return Result.Failure<AuthTokenDto>(AuthenticationErrors.RegistrationPendingApproval);
+
         if (!user.IsActive)
             return Result.Failure<AuthTokenDto>(AuthenticationErrors.UserInactive);
 

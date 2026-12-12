@@ -1,8 +1,11 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using Namaa.Api.Authorization;
 using Namaa.Api.Contracts.Users;
 using Namaa.Api.Extensions;
 using Namaa.Application.Users.Commands.UpdateUser;
+using Namaa.Application.Users.Commands.ApproveRegistration;
 using Namaa.Application.Users.Queries.GetUserById;
 using Namaa.Application.Users.Queries.GetUsers;
 
@@ -12,6 +15,11 @@ namespace Namaa.Api.Controllers;
 [Route("api/users")]
 public sealed class UsersController(ISender sender) : ControllerBase
 {
+    [HttpPost("{id:long}/approve-registration")]
+    [Authorize(Policy = AuthorizationPolicies.CanManageRoles)]
+    public async Task<IActionResult> ApproveRegistration(long id, CancellationToken cancellationToken) =>
+        (await sender.Send(new ApproveRegistrationCommand(id), cancellationToken)).ToActionResult(this);
+
     [HttpGet] 
     public async Task<IActionResult> GetAll(CancellationToken cancellationToken) => (await sender.Send(new GetUsersQuery(), cancellationToken)).ToActionResult(this); 
     [HttpGet("{id:long}")] 

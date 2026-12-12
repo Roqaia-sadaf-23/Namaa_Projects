@@ -12,6 +12,9 @@ public sealed class RoleRepository(NamaaDbContext dbContext) : IRoleRepository
     public Task<Role?> FindByIdAsync(byte id, CancellationToken cancellationToken = default) =>
         dbContext.Roles.AsNoTracking().SingleOrDefaultAsync(e => e.Id == id, cancellationToken);
 
+    public Task<Role?> FindByNameAsync(string name, CancellationToken cancellationToken = default) =>
+        dbContext.Roles.AsNoTracking().SingleOrDefaultAsync(e => e.Name == name, cancellationToken);
+
     public Task<Role?> FindForUpdateAsync(byte id, CancellationToken cancellationToken = default) =>
         dbContext.Roles.SingleOrDefaultAsync(e => e.Id == id, cancellationToken);
 

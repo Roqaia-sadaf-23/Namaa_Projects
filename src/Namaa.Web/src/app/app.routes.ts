@@ -10,6 +10,12 @@ export const routes: Routes = [
     loadComponent: () => import('./features/auth/pages/login/login').then((m) => m.Login),
   },
   {
+    path: 'register',
+    canActivate: [guestGuard],
+    loadComponent: () =>
+      import('./features/auth/pages/register/register').then((m) => m.Register),
+  },
+  {
     path: 'forbidden', //canActivate: [authGuard],
     loadComponent: () =>
       import('./features/auth/pages/forbidden/forbidden').then((m) => m.Forbidden),

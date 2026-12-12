@@ -2679,6 +2679,12 @@ namespace Namaa.Infrastructure.Persistence.Migrations
                         .HasColumnName("IsActive")
                         .HasDefaultValueSql("((1))");
 
+                    b.Property<bool>("IsApproved")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasColumnName("IsApproved")
+                        .HasDefaultValueSql("((1))");
+
                     b.Property<string>("PasswordHash")
                         .IsRequired()
                         .HasMaxLength(500)

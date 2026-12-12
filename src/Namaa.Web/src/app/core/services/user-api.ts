@@ -18,4 +18,8 @@ export class UserApi {
   updateUser(id: number, request: UpdateUserRequest): Observable<UserRecord> {
     return this.http.put<UserRecord>(`${this.baseUrl}/${id}`, request);
   }
+
+  approveRegistration(id: number): Observable<UserRecord> {
+    return this.http.post<UserRecord>(`${this.baseUrl}/${id}/approve-registration`, null);
+  }
 }

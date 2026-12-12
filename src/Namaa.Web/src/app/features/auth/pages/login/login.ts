@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService, NAMAA_ROLES } from '../../../../core/auth/auth.service';
 import { LanguageService } from '../../../../core/i18n/language.service';
@@ -10,7 +11,7 @@ import { TranslationKey } from '../../../../core/i18n/translations';
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './login.html',
   styleUrl: './login.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -27,6 +28,7 @@ export class Login {
   readonly showPassword = signal(false);
   readonly errorKey = signal<TranslationKey | null>(null);
   readonly sessionExpired = signal(false);
+  readonly registrationSubmitted = signal(false);
   readonly form = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email, Validators.maxLength(254)]],
     password: ['', [Validators.required, Validators.maxLength(1024)]],
@@ -34,6 +36,7 @@ export class Login {
 
   constructor() {
     this.sessionExpired.set(this.route.snapshot.queryParamMap.get('reason') === 'expired');
+    this.registrationSubmitted.set(this.route.snapshot.queryParamMap.get('registered') === 'true');
   }
 
   submit(): void {
@@ -55,9 +58,12 @@ export class Login {
         },
         error: (error: HttpErrorResponse) => {
           this.submitting.set(false);
-          this.errorKey.set(
-            error.status === 0 ? 'auth.login.serviceError' : 'auth.login.credentialsError',
-          );
+          const code = problemCode(error);
+          this.errorKey.set(error.status === 0
+            ? 'auth.login.serviceError'
+            : code === 'Authentication.RegistrationPendingApproval'
+              ? 'auth.login.pendingApproval'
+              : 'auth.login.credentialsError');
         },
       });
   }
@@ -84,4 +90,11 @@ export class Login {
       ? '/hr'
       : '/dashboard';
   }
+}
+
+function problemCode(error: HttpErrorResponse): string | null {
+  const body: unknown = error.error;
+  return typeof body === 'object' && body !== null && 'code' in body && typeof body.code === 'string'
+    ? body.code
+    : null;
 }

@@ -43,6 +43,9 @@ export class HrDirectory {
   readonly editingUser = signal<UserRecord | null>(null);
   readonly saveSuccess = signal(false);
   readonly saveError = signal<TranslationKey | null>(null);
+  readonly approvingUserId = signal<number | null>(null);
+  readonly approvalSuccess = signal(false);
+  readonly approvalError = signal(false);
   readonly canManageRoles = computed(() => this.auth.hasAnyRole(['Administrator']));
   readonly editingRole = signal<RoleRecord | null>(null);
   readonly roleEditorOpen = signal(false);
@@ -147,6 +150,26 @@ export class HrDirectory {
       isActive: user.isActive,
       rowVersion: user.rowVersion,
     });
+  }
+  approveRegistration(user: UserRecord): void {
+    if (!this.canManageRoles() || user.isApproved || this.approvingUserId() !== null) return;
+    this.approvingUserId.set(user.id);
+    this.approvalSuccess.set(false);
+    this.approvalError.set(false);
+    this.api.approveRegistration(user.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (approved) => {
+          this.users.update((users) =>
+            users.map((item) => item.id === approved.id ? approved : item));
+          this.approvingUserId.set(null);
+          this.approvalSuccess.set(true);
+        },
+        error: () => {
+          this.approvingUserId.set(null);
+          this.approvalError.set(true);
+        },
+      });
   }
   cancelEdit(): void {
     this.editingUser.set(null);

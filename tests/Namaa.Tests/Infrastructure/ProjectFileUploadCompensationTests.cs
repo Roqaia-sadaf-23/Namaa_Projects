@@ -156,6 +156,10 @@ public sealed class ProjectFileUploadCompensationTests
 
         public Task<bool> EmailExistsAsync(
             string email,
+            CancellationToken cancellationToken = default) => Task.FromResult(false);
+
+        public Task<bool> EmailExistsAsync(
+            string email,
             long excludingId,
             CancellationToken cancellationToken = default) => Task.FromResult(false);
 
@@ -163,6 +167,9 @@ public sealed class ProjectFileUploadCompensationTests
             string phoneNumber,
             long excludingId,
             CancellationToken cancellationToken = default) => Task.FromResult(false);
+
+        public Task AddAsync(User entity, CancellationToken cancellationToken = default) =>
+            Task.CompletedTask;
     }
 
     private sealed class AuthenticatedUser : ICurrentUser

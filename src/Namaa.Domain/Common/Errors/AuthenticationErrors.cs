@@ -28,4 +28,19 @@ public static class AuthenticationErrors
         "Authentication.UserInactive",
         "The user account is inactive.",
         ErrorType.Unauthorized);
+
+    public static readonly Error RegistrationPendingApproval = new(
+        "Authentication.RegistrationPendingApproval",
+        "The account is awaiting administrator approval.",
+        ErrorType.Unauthorized);
+
+    public static readonly Error DuplicateEmail = new(
+        "Authentication.DuplicateEmail",
+        "An account with this email address already exists.",
+        ErrorType.Conflict);
+
+    public static readonly Error RegistrationRoleUnavailable = new(
+        "Authentication.RegistrationRoleUnavailable",
+        "Public registration is temporarily unavailable.",
+        ErrorType.Failure);
 }

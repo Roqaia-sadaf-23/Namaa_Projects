@@ -6,6 +6,7 @@ export interface UserRecord {
   email: string | null;
   phoneNumber: string | null;
   isActive: boolean;
+  isApproved: boolean;
   createdAt: string;
   updatedAt: string | null;
   rowVersion: string;

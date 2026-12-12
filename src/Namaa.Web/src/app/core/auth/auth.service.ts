@@ -1,7 +1,14 @@
 import { HttpClient } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { Observable, catchError, finalize, map, of, shareReplay, switchMap, tap, throwError } from 'rxjs';
-import { AuthSession, AuthTokenResponse, LoginRequest, NAMAA_ROLES } from './auth.models';
+import {
+  AuthSession,
+  AuthTokenResponse,
+  LoginRequest,
+  NAMAA_ROLES,
+  RegisterRequest,
+  RegistrationResponse,
+} from './auth.models';
 import { isDevelopmentAuthenticationEnabled } from './development-auth.config';
 
 const ACCESS_REFRESH_SKEW_MS = 60_000;
@@ -23,6 +30,10 @@ export class AuthService {
     return this.http.post<AuthTokenResponse>('/api/auth/login', request).pipe(
       tap((response) => this.installSession(response)),
     );
+  }
+
+  register(request: RegisterRequest): Observable<RegistrationResponse> {
+    return this.http.post<RegistrationResponse>('/api/auth/register', request);
   }
 
   hasSession(): boolean {

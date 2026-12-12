@@ -18,21 +18,24 @@
 
     <section class="surface-card directory-card">
       <div class="directory-heading"><div><h2>{{ language.translate('hr.directory') }}</h2><p>{{ language.translate('hr.description') }}</p></div><span class="record-count">{{ filteredUsers().length }} / {{ users().length }}</span></div>
+      @if (approvalSuccess()) { <div class="notice notice-success approval-notice" role="status">{{ language.translate('hr.approvalSuccess') }}</div> }
+      @if (approvalError()) { <div class="notice notice-error approval-notice" role="alert">{{ language.translate('hr.approvalError') }}</div> }
       <div class="directory-toolbar">
         <label class="search-control"><span class="visually-hidden">{{ language.translate('hr.search') }}</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input class="field-control" type="search" [value]="searchTerm()" (input)="setSearchFromEvent($event)" [attr.placeholder]="language.translate('hr.search')" /></label>
         <label class="status-filter"><span>{{ language.translate('hr.filterStatus') }}</span><select class="field-control" [value]="statusFilter()" (change)="setStatusFromEvent($event)"><option value="all">{{ language.translate('common.all') }}</option><option value="active">{{ language.translate('common.active') }}</option><option value="inactive">{{ language.translate('common.inactive') }}</option></select></label>
       </div>
       <div class="data-table-wrap"><table class="data-table">
-        <thead><tr><th>{{ language.translate('hr.name') }}</th><th>{{ language.translate('hr.email') }}</th><th>{{ language.translate('hr.phone') }}</th><th>{{ language.translate('hr.roleId') }}</th><th>{{ language.translate('hr.createdAt') }}</th><th>{{ language.translate('hr.status') }}</th><th><span class="visually-hidden">{{ language.translate('hr.actions') }}</span></th></tr></thead>
+        <thead><tr><th>{{ language.translate('hr.name') }}</th><th>{{ language.translate('hr.email') }}</th><th>{{ language.translate('hr.phone') }}</th><th>{{ language.translate('hr.roleId') }}</th><th>{{ language.translate('hr.createdAt') }}</th><th>{{ language.translate('hr.status') }}</th><th>{{ language.translate('hr.approvalStatus') }}</th><th><span class="visually-hidden">{{ language.translate('hr.actions') }}</span></th></tr></thead>
         <tbody>
           @for (user of filteredUsers(); track user.id) {
             <tr [class.row-selected]="editingUser()?.id === user.id">
               <td><div class="user-cell"><span class="user-avatar" aria-hidden="true">{{ user.fullName.slice(0,1) }}</span><strong>{{ user.fullName }}</strong></div></td>
               <td>{{ user.email || '—' }}</td><td>{{ user.phoneNumber || '—' }}</td><td><span class="role-chip">{{ roleName(user.roleId) }}</span></td><td>{{ formatDate(user.createdAt) }}</td>
               <td><span class="status-badge" [class]="user.isActive ? 'status-badge status-positive' : 'status-badge status-neutral'">{{ language.translate(user.isActive ? 'common.active' : 'common.inactive') }}</span></td>
-              <td><button class="button button-secondary edit-button" type="button" (click)="beginEdit(user)">{{ language.translate('common.edit') }}</button></td>
+              <td><span class="status-badge" [class]="user.isApproved ? 'status-badge status-positive' : 'status-badge status-warning'">{{ language.translate(user.isApproved ? 'hr.approved' : 'hr.pendingApproval') }}</span></td>
+              <td><div class="approval-actions"><button class="button button-secondary edit-button" type="button" (click)="beginEdit(user)">{{ language.translate('common.edit') }}</button>@if (canManageRoles() && !user.isApproved) { <button class="button button-primary edit-button" type="button" [disabled]="approvingUserId() !== null" (click)="approveRegistration(user)">{{ language.translate(approvingUserId() === user.id ? 'hr.approvingRegistration' : 'hr.approveRegistration') }}</button> }</div></td>
             </tr>
-          } @empty { <tr><td colspan="7"><div class="empty-state">{{ searchTerm() || statusFilter() !== 'all' ? language.translate('common.noResults') : language.translate('hr.noUsers') }}</div></td></tr> }
+          } @empty { <tr><td colspan="8"><div class="empty-state">{{ searchTerm() || statusFilter() !== 'all' ? language.translate('common.noResults') : language.translate('hr.noUsers') }}</div></td></tr> }
         </tbody>
       </table></div>
     </section>

@@ -28,9 +28,15 @@ public sealed class UserRepository(NamaaDbContext dbContext) : IUserRepository
     public async Task<IReadOnlyList<User>> GetAllAsync(CancellationToken cancellationToken = default) =>
         await dbContext.Users.AsNoTracking().OrderBy(user => user.Id).ToListAsync(cancellationToken);
 
+    public Task<bool> EmailExistsAsync(string email, CancellationToken cancellationToken = default) =>
+        dbContext.Users.AsNoTracking().AnyAsync(user => user.Email == email, cancellationToken);
+
     public Task<bool> EmailExistsAsync(string email, long excludingId, CancellationToken cancellationToken = default) =>
         dbContext.Users.AsNoTracking().AnyAsync(user => user.Email == email && user.Id != excludingId, cancellationToken);
 
     public Task<bool> PhoneExistsAsync(string phoneNumber, long excludingId, CancellationToken cancellationToken = default) =>
         dbContext.Users.AsNoTracking().AnyAsync(user => user.PhoneNumber == phoneNumber && user.Id != excludingId, cancellationToken);
+
+    public async Task AddAsync(User entity, CancellationToken cancellationToken = default) =>
+        await dbContext.Users.AddAsync(entity, cancellationToken);
 }

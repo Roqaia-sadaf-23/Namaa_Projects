@@ -14,6 +14,7 @@
     <div class="login-heading"><span class="login-emblem" aria-hidden="true"><svg viewBox="0 0 42 42"><path d="M21 35V17"/><path d="M21 22c-7 0-11-4-11-11 7 0 11 4 11 11Z"/><path d="M21 28c0-8 4-13 12-14 0 8-4 13-12 14Z"/></svg></span><h2 id="login-title">{{ language.translate('auth.login.title') }}</h2><p>{{ language.translate('auth.login.subtitle') }}</p></div>
 
     @if (sessionExpired()) { <div class="form-notice" role="status">{{ language.translate('auth.login.expired') }}</div> }
+    @if (registrationSubmitted()) { <div class="form-notice" role="status">{{ language.translate('auth.login.registrationSubmitted') }}</div> }
     @if (errorKey(); as error) { <div class="form-notice form-error" role="alert">{{ language.translate(error) }}</div> }
 
     <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
@@ -25,6 +26,7 @@
       </span></label>
       <button class="submit-button" type="submit" [disabled]="submitting()"><span>{{ language.translate(submitting() ? 'auth.login.submitting' : 'auth.login.submit') }}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
     </form>
+    <p class="auth-switch">{{ language.translate('auth.login.noAccount') }} <a routerLink="/register">{{ language.translate('auth.login.createAccount') }}</a></p>
     <p class="login-footnote">{{ language.translate('auth.login.securityNote') }}</p>
   </section>
 </main>

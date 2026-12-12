@@ -15,6 +15,19 @@ export interface LoginRequest {
   password: string;
 }
 
+export interface RegisterRequest {
+  fullName: string;
+  email: string;
+  password: string;
+  confirmPassword: string;
+}
+
+export interface RegistrationResponse {
+  id: number;
+  email: string;
+  requiresApproval: boolean;
+}
+
 export interface RefreshTokenRequest {
   refreshToken: string;
 }

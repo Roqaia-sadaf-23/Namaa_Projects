@@ -77,7 +77,7 @@ function isAuthEndpoint(requestUrl: string): boolean {
     const origin = globalThis.location?.origin;
     if (!origin) return false;
     const url = new URL(requestUrl, origin);
-    return url.origin === origin && /^\/api\/auth\/(login|refresh|logout)\/?$/i.test(url.pathname);
+    return url.origin === origin && /^\/api\/auth\/(login|register|refresh|logout)\/?$/i.test(url.pathname);
   } catch {
     return false;
   }

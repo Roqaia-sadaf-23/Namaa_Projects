@@ -6,6 +6,7 @@ using Namaa.Api.Extensions;
 using Namaa.Application.Authentication.Commands.Login;
 using Namaa.Application.Authentication.Commands.Logout;
 using Namaa.Application.Authentication.Commands.RefreshToken;
+using Namaa.Application.Authentication.Commands.Register;
 
 namespace Namaa.Api.Controllers;
 
@@ -14,6 +15,24 @@ namespace Namaa.Api.Controllers;
 [Route("api/auth")]
 public sealed class AuthController(ISender sender) : ControllerBase
 {
+    [HttpPost("register")]
+    public async Task<IActionResult> Register(
+        RegisterRequest request,
+        CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(
+            new RegisterCommand(
+                request.FullName,
+                request.Email,
+                request.Password,
+                request.ConfirmPassword),
+            cancellationToken);
+
+        return result.IsFailure
+            ? result.ToActionResult(this)
+            : StatusCode(StatusCodes.Status201Created, result.Value);
+    }
+
     [HttpPost("login")]
     public async Task<IActionResult> Login(
         LoginRequest request,

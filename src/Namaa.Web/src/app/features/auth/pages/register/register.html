@@ -1,0 +1,25 @@
+<main class="login-shell">
+  <div class="login-orbit orbit-one" aria-hidden="true"></div><div class="login-orbit orbit-two" aria-hidden="true"></div>
+  <section class="brand-panel">
+    <div class="login-brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 42 42"><path d="M21 35V17"/><path d="M21 22c-7 0-11-4-11-11 7 0 11 4 11 11Z"/><path d="M21 28c0-8 4-13 12-14 0 8-4 13-12 14Z"/><path d="M14 35h14"/></svg></span><span><strong>{{ t('app.name') }}</strong><small>{{ t('app.subtitle') }}</small></span></div>
+    <div class="brand-message"><span class="brand-kicker">{{ t('auth.register.kicker') }}</span><h1>{{ t('auth.register.brandTitle') }}</h1><p>{{ t('auth.register.brandDescription') }}</p></div>
+    <div class="brand-footer"><span class="footer-dot"></span>{{ t('auth.register.approvalNote') }}</div>
+  </section>
+
+  <section class="login-card register-card" aria-labelledby="register-title">
+    <div class="card-topline"><span class="secure-label">{{ t('auth.register.secureNote') }}</span><button class="language-switch" type="button" (click)="toggleLanguage()">{{ t('header.languageText') }}</button></div>
+    <div class="login-heading"><span class="login-emblem" aria-hidden="true"><svg viewBox="0 0 42 42"><path d="M21 35V17"/><path d="M21 22c-7 0-11-4-11-11 7 0 11 4 11 11Z"/><path d="M21 28c0-8 4-13 12-14 0 8-4 13-12 14Z"/></svg></span><h2 id="register-title">{{ t('auth.register.title') }}</h2><p>{{ t('auth.register.subtitle') }}</p></div>
+
+    @if (errorKey(); as error) { <div class="form-notice form-error" role="alert">{{ t(error) }}</div> }
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <label class="login-field"><span>{{ t('auth.register.fullName') }}</span><span class="input-wrap"><input type="text" formControlName="fullName" autocomplete="name" [attr.aria-invalid]="isInvalid('fullName')" [attr.placeholder]="t('auth.register.fullName')" />@if (isInvalid('fullName')) { <small class="field-error">{{ t('auth.register.fullNameError') }}</small> }</span></label>
+      <label class="login-field"><span>{{ t('auth.register.email') }}</span><span class="input-wrap"><input type="email" formControlName="email" autocomplete="email" inputmode="email" [attr.aria-invalid]="isInvalid('email')" [attr.placeholder]="t('auth.register.email')" />@if (isInvalid('email')) { <small class="field-error">{{ t('auth.register.emailError') }}</small> }</span></label>
+      <label class="login-field"><span>{{ t('auth.register.password') }}</span><span class="input-wrap"><input [type]="showPassword() ? 'text' : 'password'" formControlName="password" autocomplete="new-password" [attr.aria-invalid]="isInvalid('password')" [attr.placeholder]="t('auth.register.password')" /><button class="reveal-password" type="button" [attr.aria-label]="t(showPassword() ? 'auth.login.hidePassword' : 'auth.login.showPassword')" (click)="togglePasswordVisibility()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.3-6 9.5-6 9.5 6 9.5 6-3.3 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg></button>@if (isInvalid('password')) { <small class="field-error">{{ t('auth.register.passwordError') }}</small> }</span></label>
+      <label class="login-field"><span>{{ t('auth.register.confirmPassword') }}</span><span class="input-wrap"><input [type]="showConfirmPassword() ? 'text' : 'password'" formControlName="confirmPassword" autocomplete="new-password" [attr.aria-invalid]="isInvalid('confirmPassword') || (form.hasError('passwordMismatch') && form.controls.confirmPassword.touched)" [attr.placeholder]="t('auth.register.confirmPassword')" /><button class="reveal-password" type="button" [attr.aria-label]="t(showConfirmPassword() ? 'auth.login.hidePassword' : 'auth.login.showPassword')" (click)="toggleConfirmPasswordVisibility()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.3-6 9.5-6 9.5 6 9.5 6-3.3 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg></button>@if (isInvalid('confirmPassword') || (form.hasError('passwordMismatch') && form.controls.confirmPassword.touched)) { <small class="field-error">{{ t('auth.register.confirmPasswordError') }}</small> }</span></label>
+      <button class="submit-button" type="submit" [disabled]="submitting()"><span>{{ t(submitting() ? 'auth.register.submitting' : 'auth.register.submit') }}</span></button>
+    </form>
+    <p class="auth-switch">{{ t('auth.register.hasAccount') }} <a routerLink="/login">{{ t('auth.register.login') }}</a></p>
+    <p class="login-footnote">{{ t('auth.register.approvalNote') }}</p>
+  </section>
+</main>

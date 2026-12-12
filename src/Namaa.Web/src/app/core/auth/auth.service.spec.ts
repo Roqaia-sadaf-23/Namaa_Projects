@@ -32,6 +32,26 @@ describe('AuthService', () => {
     expect(auth.email()).toBe('hr@namaa.test');
   });
 
+  it('submits the public registration contract without creating a session', () => {
+    auth.register({
+      fullName: 'New User',
+      email: 'new@namaa.test',
+      password: 'SecurePass123',
+      confirmPassword: 'SecurePass123',
+    }).subscribe();
+
+    const request = http.expectOne('/api/auth/register');
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({
+      fullName: 'New User',
+      email: 'new@namaa.test',
+      password: 'SecurePass123',
+      confirmPassword: 'SecurePass123',
+    });
+    request.flush({ id: 42, email: 'new@namaa.test', requiresApproval: true });
+    expect(auth.hasSession()).toBe(false);
+  });
+
   it('rotates refresh tokens using the backend refresh contract', () => {
     const first = tokenResponse({ role: NAMAA_ROLES.ProjectManager }, 'old-refresh');
     auth.login({ email: 'pm@namaa.test', password: 'test-password' }).subscribe();

@@ -8,8 +8,8 @@ import { AuthService } from '../../../../core/auth/auth.service';
 import { HrDirectory } from './hr-directory';
 
 const USERS: UserRecord[] = [
-  { id: 5, roleId: 3, fullName: 'Amina Saleh', email: 'amina@example.test', phoneNumber: null, isActive: true, createdAt: '2026-01-01T00:00:00Z', updatedAt: null, rowVersion: 'AQID' },
-  { id: 6, roleId: 2, fullName: 'Omar Hassan', email: null, phoneNumber: '+966555000000', isActive: false, createdAt: '2026-02-01T00:00:00Z', updatedAt: null, rowVersion: 'BAUG' },
+  { id: 5, roleId: 3, fullName: 'Amina Saleh', email: 'amina@example.test', phoneNumber: null, isActive: true, isApproved: true, createdAt: '2026-01-01T00:00:00Z', updatedAt: null, rowVersion: 'AQID' },
+  { id: 6, roleId: 2, fullName: 'Omar Hassan', email: null, phoneNumber: '+966555000000', isActive: false, isApproved: true, createdAt: '2026-02-01T00:00:00Z', updatedAt: null, rowVersion: 'BAUG' },
 ];
 
 describe('HrDirectory', () => {

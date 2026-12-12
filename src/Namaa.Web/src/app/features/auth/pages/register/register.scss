@@ -1,0 +1,24 @@
+@use '../login/login.scss';
+
+.register-card {
+  padding-block: clamp(1rem, 2vw, 2rem);
+}
+
+.register-card .login-heading {
+  margin-block: 1.4rem 1.2rem;
+}
+
+.register-card .login-field {
+  margin-block-end: .8rem;
+}
+
+.register-card .input-wrap input {
+  padding-inline-start: 1rem;
+}
+
+@media (max-height: 52rem) and (min-width: 45.01rem) {
+  .register-card {
+    justify-content: flex-start;
+    overflow-y: auto;
+  }
+}
